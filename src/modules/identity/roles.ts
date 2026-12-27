@@ -6,7 +6,6 @@ export const PROJECT_ROLES = [
   "contributor",
   "researcher",
   "price_monitor",
-  "purchase_manager",
   "viewer",
 ] as const;
 export type ProjectRole = (typeof PROJECT_ROLES)[number];
@@ -29,8 +28,6 @@ export const PERMISSIONS = [
   "offer.read",
   "offer.manage",
   "offer.monitor",
-  "purchase.record",
-  "purchase.correct",
   "wishlist.manage",
   "activity.read",
   "activity.comment",
@@ -42,7 +39,6 @@ export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
   contributor: "Contributor",
   researcher: "Researcher",
   price_monitor: "Price Monitor",
-  purchase_manager: "Purchase Manager",
   viewer: "Viewer",
 };
 
@@ -50,8 +46,7 @@ export const PROJECT_ROLE_DESCRIPTIONS: Record<ProjectRole, string> = {
   owner: "Full project control, including sharing and workflow.",
   contributor: "Can edit research, products, requirements and project details.",
   researcher: "Can add research and requirements, but cannot make decisions or select products.",
-  price_monitor: "Can manage offers and monitoring, but cannot make purchase or selection decisions.",
-  purchase_manager: "Can see intended products and register or correct purchases.",
+  price_monitor: "Can manage offers and monitoring, but cannot make selection decisions.",
   viewer: "Read-only access to the project.",
 };
 
@@ -95,16 +90,6 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<ProjectRole, readonly Permission[]
     "offer.read",
     "offer.manage",
     "offer.monitor",
-    "activity.read",
-    "activity.comment",
-  ],
-  purchase_manager: [
-    "project.read",
-    "product.read",
-    "offer.read",
-    "purchase.record",
-    "purchase.correct",
-    "wishlist.manage",
     "activity.read",
     "activity.comment",
   ],

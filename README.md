@@ -2,9 +2,9 @@
 
 **Discover. Compare. Decide.**
 
-Keari is a self-hosted household purchase manager: a globally prioritised purchase
-board, product research and comparison, a shared wishlist, price history and
-explicit purchase records. It is built for a household owner and partner, with
+Keari is a self-hosted household purchase-research tool: a globally prioritised
+purchase board, product research and comparison, a shared wishlist, product
+shops and a product image gallery. It is built for a household owner and partner, with
 separate identities for people and agents.
 
 The project is a clean-sheet implementation. It is not a fork of, or runtime
@@ -29,17 +29,18 @@ Implemented in this repository:
 - Project-scoped products with Candidate, Research, Shortlist, Selected and Rejected status,
   target price, source URL, uploaded image, image URL fallback, and manual editing.
 - Project sharing with scoped roles (owner, contributor, researcher, price
-  monitor, purchase manager, viewer), default-deny grants and app roles.
+  monitor, viewer), default-deny grants and app roles.
 - Passkey account bootstrap and sign-in, PocketID/OIDC sign-in when configured,
   no email/password login, no email sending. Operator-issued single-use
   enrollment links and CLI recovery commands.
-- Wishlist as a view of selected products, partner purchase registration,
-  purchase correction/void history, and an explicit "mark purchased and complete"
-  action.
+- Wishlist as a view of selected products and an explicit "mark purchased and
+  complete" project action.
 - Markdown comments with edits and revision history, durable activity events,
   actor/initiator/time/reason provenance, and an activity feed.
-- Project cover and product image upload with local media storage, plus the
-  existing external product image URL fallback.
+- Project cover upload and a product image gallery with cover selection,
+  reordering, removal and local media storage.
+- Manual product shops with prices, sorted cheapest first, separate from the
+  official manufacturer page.
 - Project requirements grouped by MoSCoW, editable requirement text and expected
   value, accessible ordering, manual qualification status/notes per product,
   known Must conflicts, unresolved Must assessments and stale assessments after
@@ -66,7 +67,7 @@ Implemented in this repository:
   conflicts, unresolved Must assessments, stale assessments, stale proposals
   and conflicting specification claims.
 - Admin-configurable permission collections for the Contributor, Researcher,
-  Price Monitor, Purchase Manager and Viewer project roles; the Owner role keeps
+  Price Monitor and Viewer project roles; the Owner role keeps
   full control. Changes apply immediately to all existing grants, are audited,
   and combine with agent token scopes. App admins still have no project access.
 - Archive/restore, search within accessible projects, account settings, admin

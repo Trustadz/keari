@@ -61,8 +61,8 @@ Status: accepted, incremental UX work.
 ## Product page: e-commerce evidence sheet
 
 - The product page uses a two-column product hero: a large product/project image
-  gallery on the left; name, brand/model, status, target price, last purchase
-  price, product link and status actions on the right.
+  gallery on the left; name, brand/model, status, target price, official product
+  link and status actions on the right. Product shops are listed separately.
 - Product status uses explicit buttons, not a dropdown.
 - Requirements are listed against this product with MoSCoW and inline
   qualification controls. Requirements can be edited, added and have their
@@ -71,8 +71,9 @@ Status: accepted, incremental UX work.
   and an add-specification form.
 - Reviews are listed for the product and project-level reviews, with the
   existing add-review flow.
-- Purchases and activity are available on the same page. Activity is split into
-  Comments and History tabs.
+- Shops and activity are available on the same page. Activity is split into
+  Comments and History tabs. Purchase recording was later removed; the product
+  page has no purchase section.
 - The visual layer uses a glass surface treatment on the product hero and
   sections. This is styling, not a new information layer.
 - The project-page tab split, product-level Wishlist tag and multi-target review

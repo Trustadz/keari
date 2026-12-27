@@ -19,7 +19,10 @@ import {
 } from "@/application/projects";
 import {
   addProduct,
+  addProductShop,
+  changeProductShop,
   changeProductStatus,
+  getProductDetail,
   updateProductDetails,
 } from "@/application/products";
 import {
@@ -100,6 +103,14 @@ async function seedProduct(
     targetAmount: data.targetAmount,
     targetCurrency: "EUR",
   });
+  for (const shop of data.shops ?? []) {
+    await addProductShop(actor, projectId, product.id, {
+      name: shop.name,
+      url: shop.url,
+      price: shop.price ?? null,
+      currency: "EUR",
+    });
+  }
   for (const spec of data.specs) {
     await addSpecification(actor, projectId, {
       productId: product.id,
@@ -175,6 +186,52 @@ async function refreshSeedStatuses(actor: ApplicationActor): Promise<void> {
   console.log(`Status refresh complete: ${updated} product(s) updated.`);
 }
 
+
+async function refreshSeedShops(actor: ApplicationActor): Promise<void> {
+  const existing = await listProjects(actor, { scope: "all" });
+  const byTitle = new Map(existing.map((summary) => [summary.project.title, summary.project.id]));
+  let updated = 0;
+  for (const projectData of SEED_PROJECTS) {
+    const projectId = byTitle.get(projectData.title);
+    if (!projectId) continue;
+    const projectDetail = await getProjectDetail(actor, projectId);
+    for (const seedProduct of projectData.products) {
+      const product = projectDetail.products.find((item) => item.name === seedProduct.name);
+      if (!product) continue;
+      if (product.sourceUrl !== seedProduct.sourceUrl) {
+        await updateProductDetails(actor, projectId, product.id, {
+          sourceUrl: seedProduct.sourceUrl,
+        });
+        updated += 1;
+      }
+      const detail = await getProductDetail(actor, projectId, product.id);
+      for (const shop of seedProduct.shops ?? []) {
+        const current = detail.shops.find((item) => item.name === shop.name);
+        if (!current) {
+          await addProductShop(actor, projectId, product.id, {
+            name: shop.name,
+            url: shop.url,
+            price: shop.price ?? null,
+            currency: "EUR",
+          });
+          updated += 1;
+        } else {
+          const currentPrice = current.price ? String(current.price.amountMinor / 100) : null;
+          if (current.url !== shop.url || currentPrice !== (shop.price ?? null)) {
+            await changeProductShop(actor, projectId, product.id, current.id, {
+              url: shop.url,
+              price: shop.price ?? null,
+              currency: "EUR",
+            });
+            updated += 1;
+          }
+        }
+      }
+    }
+  }
+  console.log(`Shop refresh complete: ${updated} item(s) updated.`);
+}
+
 async function main(): Promise<void> {
   if (!env.testEnvironment) {
     throw new Error("Refusing to seed outside the test environment (TEST_ENVIRONMENT=true).");
@@ -192,6 +249,10 @@ async function main(): Promise<void> {
   }
   if (process.argv.includes("--refresh-statuses")) {
     await refreshSeedStatuses(admin);
+    return;
+  }
+  if (process.argv.includes("--refresh-shops")) {
+    await refreshSeedShops(admin);
     return;
   }
   const existing = await listProjects(admin, { scope: "all" });
@@ -212,7 +273,7 @@ async function main(): Promise<void> {
     if (coverImageId) {
       await updateProjectDetails(admin, project.id, { imageAssetId: coverImageId });
     }
-    await grantProjectAccess(admin, project.id, memberUser.id, "purchase_manager");
+    await grantProjectAccess(admin, project.id, memberUser.id, "viewer");
 
     const requirementIds = new Map<string, string>();
     for (const requirement of projectData.requirements) {

@@ -4,7 +4,7 @@ import {
   readImageFile,
   storeImage,
 } from "@/modules/media/public";
-import { getProductInProject } from "@/modules/products/public";
+import { getProductImageRow, getProductInProject } from "@/modules/products/public";
 import { getProject } from "@/modules/projects/public";
 import { AppError } from "@/shared/errors";
 import { requireProjectPermission, type ApplicationActor } from "./actor";
@@ -61,6 +61,20 @@ export async function getProductImage(
   const product = await getProductInProject(db, projectId, productId);
   if (!product?.imageAssetId) throw new AppError("not_found", "Image not found");
   const asset = await getAsset(db, product.imageAssetId);
+  if (!asset) throw new AppError("not_found", "Image not found");
+  return { bytes: await readImageFile(asset.storageKey), contentType: asset.contentType };
+}
+
+export async function getProductImageById(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  imageId: string,
+): Promise<ImageFile> {
+  await requireProjectPermission(db, actor, projectId, "product.read");
+  const image = await getProductImageRow(db, imageId);
+  if (!image || image.productId !== productId) throw new AppError("not_found", "Image not found");
+  const asset = await getAsset(db, image.assetId);
   if (!asset) throw new AppError("not_found", "Image not found");
   return { bytes: await readImageFile(asset.storageKey), contentType: asset.contentType };
 }

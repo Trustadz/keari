@@ -5,7 +5,7 @@ This is a low-fidelity navigation and workflow guide, not a pixel-perfect design
 ## Navigation
 
 - **Projects**: board and priority list are alternate views of the same visible projects; filters, capture action and archive. Use order and status independently.
-- **Wishlist**: compact shared view of visible projects with the intended or preferred product(s), buying preference, available offers/price and purchase action.
+- **Wishlist**: compact shared view of visible projects with the intended or preferred product(s), buying preference and shops.
 - **Research inbox**: actionable findings and monitoring issues. May be a filtered feed under Activity initially; one service, not a second project board.
 - **Activity**: recent visible comments/changes/runs, filters; link back to target.
 - **Settings**: personal settings, admin accounts/roles, agent credentials and integrations, price defaults. Only authorised controls shown; server still checks permissions.
@@ -38,11 +38,11 @@ Offer panel:
 - A product may have an optional user-defined target price; show it and target-crossing alert settings when enabled. Historical lows must be based on comparable accepted observations. If evidence exists, expose it near verification status.
 - Authentication errors, stuck jobs and unavailable agent must be clear, retryable, and not prevent manual management.
 
-## Wishlist and purchase registration
+## Wishlist and project outcome
 
-Partner view should be much simpler than research workspace: product title/variant, preference (exact/alternatives/undecided), selected current offer links, and mark as purchased. A project may appear once with several intended products. If no selection, indicate still deciding rather than treating all candidates as desired gifts.
+Partner view should be simpler than the research workspace: product title/variant, preference, selected shops and an explicit project-completion action. A project may appear once with several intended products. If no selection, indicate still deciding rather than treating all candidates as desired gifts.
 
-Record quantity (default 1), time and optional actual price, currency and retailer. Allow physical store purchase without offer. After recording: display bought state and offer optional explicit complete-project and pause-monitoring operations (select appropriate scope, explain which monitors will pause). Do not apply those effects to other products/projects silently. Correction/void retains history. Gift concealment and guest users deferred.
+There is no purchase record. "Purchased" is an explicit project workflow action. Do not apply completion to other products/projects silently. Gift concealment and guest users deferred.
 
 ## Visual identity and accessibility
 
@@ -67,4 +67,4 @@ Settings → Roles lists each fixed project role with permission checkboxes. Sav
 
 ## Product page
 
-The product is an e-commerce-style evidence sheet: a gallery and key facts, with status actions, target and paid price, requirements, specifications, reviews, purchases and activity. Activity has separate Comments and History tabs. Requirements and specifications can be added or edited from the product page.
+The product is an e-commerce-style evidence sheet: a managed image gallery, status actions, target price, requirements, specifications, reviews, shops and activity. The official manufacturer page is separate from manually maintained shop buy pages, sorted by known price. Activity has separate Comments and History tabs. Requirement definitions are read-only on the product page; the product's qualification values, specification values and images are editable there.

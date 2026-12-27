@@ -15,3 +15,11 @@ export function productImageUrl(
 export function uploadedImageUrl(assetId: string): string {
   return `/api/v1/media/${assetId}`;
 }
+
+export function productImageFileUrl(
+  projectId: string,
+  productId: string,
+  imageId: string,
+): string {
+  return `/api/v1/projects/${projectId}/products/${productId}/images/${imageId}`;
+}

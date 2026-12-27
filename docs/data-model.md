@@ -9,8 +9,7 @@ This is a conceptual ownership map and invariant list, not physical SQL DDL. Cre
        ├── Requirement     ├── SpecificationClaim ── Evidence
        │       │            ├── Qualification ─────── Requirement
        │       └────────────┘
-       ├── WishlistIntent ─── selected/intended product references
-       └── Purchase ───────── product + optional offer
+       └── WishlistIntent ─── selected/intended product references
     Actor ── RoleAssignment (scope) ── Project [subordinate product]
     Comment / AuditEvent ── explicit project or product scope
 
@@ -23,7 +22,7 @@ Relationships use IDs and public DTOs across module boundaries. Logical ownershi
 
 ## Identity
 
-- **ProjectRole:** six fixed role IDs with a stored permission collection and last-updater. Seeded from the defaults in migration `0013`; app admins edit the collection, owner is immutable. Grants reference the role ID, so role changes apply to existing grants. Custom additional roles are deferred.
+- **ProjectRole:** five fixed role IDs with a stored permission collection and last-updater. Seeded from the defaults in migration `0013`; app admins edit the collection, owner is immutable. Grants reference the role ID, so role changes apply to existing grants. Custom additional roles are deferred. The former purchase-manager role was removed with purchase recording.
 - **AgentToken:** agent principal, token name, SHA-256 hash, fixed permission scopes, creator, created/revoked/last-used timestamps. Token secrets are never stored. Effective permission is the project role intersected with token scopes. Agent identities are principals of kind `agent`; they are shared into projects like humans but cannot receive app-admin rights.
 
 - **Principal:** ID, kind (human, agent, system), display name, enabled/disabled, timestamps. Human login mapping managed by authentication library; agents use separately issued credentials. System actor not selectable by ordinary user. No shared agent-human credential.
@@ -46,7 +45,9 @@ Relationships use IDs and public DTOs across module boundaries. Logical ownershi
 - **SpecificationClaim:** product ID, field ID, value text, optional unit, optional note, optional source record, entered by, timestamps. Unknown is not zero. Multiple claims for the same product/field are allowed; conflicting claims are shown separately and no claim silently overwrites another. An archived claim remains in history. Implemented in `research.specification` with `research.spec_field` for original labels and `research.source` for evidence.
 - **SpecField/FieldEquivalence:** project-scoped free-text field labels. Labels can be manually linked into a comparison group (`research.spec_equivalence`) and unlinked again; original labels remain on claims.
 - **FieldEquivalence:** project-scoped comparison row label, refs to equivalent spec field identities (e.g. Screen diagonal vs Display size). Manual link/unlink makes shared row, preserves original facts and sources; optional agent suggestions. Don't auto-equate unrelated same-name fields without evidence. Avoid forced category templates. No logical link to MoSCoW requirements.
-- Candidate selection and purchase fulfilment are distinct. A project may contain multiple selected products and multiple purchase records. Purchased fact must not be inferred solely from selected status.
+- Candidate selection and project outcome are distinct. A project may contain multiple selected products. The Purchased workflow stage must not be inferred solely from selected status.
+- **ProductShop:** product ID, shop name, URL, optional manually entered price/currency, creator/timestamps. Sorted by known price; official manufacturer page stays product source URL. Manual buy page, not a monitored offer.
+- **ProductImage:** product ID, asset ID, position, creator/time. Ordered gallery; first image is cover and mirrors product image asset. Uploaded media is owned by media.
 - Product status changes record optional reason/history. A rejected product remains readable and comparable; suggested product can be accepted/dismissed without deleting its research.
 
 ## Research
@@ -68,11 +69,10 @@ Evidence/source records may be lightweight per-module child tables or validated 
 - Price baseline = last accepted comparable observed product amount for same offer, currency, condition, variant and price basis; shipping separate. Normal validated extraction may be accepted; independent verification is additionally required when threshold/periodic/failure applies. Pending/rejected observation not baseline; after acceptance advance. Use exact arithmetic for decline ≥30% or increase ≥5%. First validated check establishes baseline; manual value can guide setup, not prove a listing's price forever. Distinguish stale accepted price from fresh verified observation.
 - Offer history graph uses accepted observations and gaps; pending may display as flagged secondary data, not trusted price. Failed check is never zero/out-of-stock. Lowest price must be labelled and only combine comparable currency/condition/listing basis; stock and age visible.
 
-## Purchases
+## Wishlist
 
 - **WishlistIntent:** project ID, visibility via project role, membership/notes, exact product/alternatives acceptable/still deciding, optional intended product refs validated in same project. View existing records and offer summary; no duplicate product rows. Do not expose unshared records by URL or board search.
-- **PurchaseRecord:** project/product ID, optional offer ID, quantity (default 1), acquired date, optional exact amount/currency/retailer, actor, optional note; active/corrected/voided state with history. Both references must belong to same project. Record and correct/void without removing old facts. Support physical store purchases with no offer.
-- Project completion and monitor pausing are separate explicitly authorised use cases; purchase is evidence, not implicit lifecycle trigger. Product already purchased can still be considered or tracked later if deliberately configured.
+- Purchase records are not part of the current data model. Project completion and monitor pausing remain separate explicitly authorised use cases.
 
 ## Activity and automation
 

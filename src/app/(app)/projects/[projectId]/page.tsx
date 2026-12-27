@@ -7,7 +7,6 @@ import { env } from "@/platform/env";
 import { actorFromUser } from "@/application/actor";
 import { getProjectDetail } from "@/application/projects";
 import { getSessionUser } from "@/composition/session";
-import { formatDate } from "@/shared/datetime";
 import { formatMoney, moneyToInput } from "@/shared/money";
 import { productImageUrl, projectImageUrl } from "@/shared/media";
 import { isAppError } from "@/shared/errors";
@@ -17,13 +16,8 @@ import { ProductBoard } from "@/components/ProductBoard";
 import { ProductFormDialog } from "@/components/ProductFormDialog";
 import { ProjectHeaderActions } from "@/components/ProjectHeaderActions";
 import { ProjectStagePanel } from "@/components/ProjectStagePanel";
-import { PurchaseRecordActions } from "@/components/PurchaseRecordActions";
 import { WishlistPanel } from "@/components/WishlistPanel";
-import {
-  PROJECT_ROLE_LABELS,
-  PURCHASE_STATUS_LABELS,
-  WORKFLOW_LABELS,
-} from "@/components/labels";
+import { PROJECT_ROLE_LABELS, WORKFLOW_LABELS } from "@/components/labels";
 import type { ProductBoardItem } from "@/components/project-types";
 import { toActivityViews } from "../../activity-view";
 import styles from "./project.module.css";
@@ -52,7 +46,7 @@ export default async function ProjectPage({
     throw error;
   }
 
-  const { project, products, permissions, purchases, wishlist } = detail;
+  const { project, products, permissions, wishlist } = detail;
   const productNames = new Map(products.map((product) => [product.id, product.name]));
   const activity = toActivityViews(detail.activity, {
     projectTitles: new Map([[project.id, project.title]]),
@@ -199,58 +193,6 @@ export default async function ProjectPage({
                   ) : null}
                 </div>
               </div>
-            </div>
-          </section>
-
-          <section className={ui.panel}>
-            <div className={ui.panelPad}>
-              <div className={ui.panelHeader}>
-                <div>
-                  <h2 className={ui.panelTitle}>Purchases</h2>
-                </div>
-              </div>
-              {purchases.length === 0 ? (
-                <p className={ui.muted}>No purchases.</p>
-              ) : (
-                <div className={styles.purchaseList}>
-                  {purchases.map((purchase) => (
-                    <article key={purchase.id} className={styles.purchase}>
-                      <div className={styles.purchaseTop}>
-                        <div>
-                          <h3 className={styles.purchaseTitle}>
-                            {productNames.get(purchase.productId) ?? "Product"}
-                          </h3>
-                          <p className={styles.purchaseMeta}>
-                            {formatDate(purchase.acquiredOn, env.timezone)} · quantity{" "}
-                            {purchase.quantity}
-                            {purchase.retailer ? ` · ${purchase.retailer}` : ""}
-                            {purchase.amount ? ` · ${formatMoney(purchase.amount)}` : ""}
-                          </p>
-                          <span className={`${ui.badge} ${ui.badgeMuted}`}>
-                            {PURCHASE_STATUS_LABELS[purchase.status]}
-                          </span>
-                          {purchase.note ? (
-                            <p className={styles.purchaseMeta}>{purchase.note}</p>
-                          ) : null}
-                        </div>
-                        {purchase.status === "active" && permissions["purchase.correct"] ? (
-                          <PurchaseRecordActions
-                            purchaseId={purchase.id}
-                            quantity={purchase.quantity}
-                            acquiredOn={purchase.acquiredOn}
-                            amount={purchase.amount ? moneyToInput(purchase.amount) : null}
-                            currency={purchase.amount?.currency ?? null}
-                            retailer={purchase.retailer}
-                            note={purchase.note}
-                            defaultCurrency={env.defaultCurrency}
-                            canCorrect
-                          />
-                        ) : null}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
             </div>
           </section>
 

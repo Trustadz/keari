@@ -31,6 +31,7 @@ export interface SeedProduct {
   description?: string;
   sourceUrl: string;
   imageUrl?: string;
+  shops?: Array<{ name: string; url: string; price?: string }>;
   targetAmount: string;
   status: ProductStatus;
   specs: SeedSpec[];
@@ -111,7 +112,14 @@ export const SEED_PROJECTS: SeedProject[] = [
         brand: "LG",
         model: "OLED65C46LA",
         description: "65-inch OLED, four HDMI 2.1 inputs, WebOS.",
-        sourceUrl: "https://www.coolblue.nl/product/946215/lg-oled65c46la-2024.html",
+        sourceUrl: "https://www.lg.com/uk/tv-soundbars/oled-evo/oled65c46la/",
+        shops: [
+          {
+            name: "Coolblue",
+            url: "https://www.coolblue.nl/product/946215/lg-oled65c46la-2024.html",
+            price: "1499",
+          },
+        ],
         imageUrl:
           "https://www.lg.com/content/dam/channel/wcms/uk/2024-promotions/euro-screenfills/oled/c46/65/original/OLED65C44LA_450x450_01.jpg",
         targetAmount: "1499",
@@ -145,7 +153,14 @@ export const SEED_PROJECTS: SeedProject[] = [
         brand: "Samsung",
         model: "QE65S90D",
         description: "65-inch QD-OLED, four HDMI 2.1 inputs, Tizen.",
-        sourceUrl: "https://www.coolblue.nl/product/947051/samsung-oled-4k-65s90d-2024.html",
+        sourceUrl: "https://www.samsung.com/uk/tvs/oled-tv/65-class-oled-s90d-sku-qe65s90datxxu/",
+        shops: [
+          {
+            name: "Coolblue",
+            url: "https://www.coolblue.nl/product/947051/samsung-oled-4k-65s90d-2024.html",
+            price: "1599",
+          },
+        ],
         imageUrl:
           "https://i.rtings.com/assets/products/TG0zGSPu/samsung-s90d-s90dd-oled-qd-oled/design-medium.jpg?format=auto",
         targetAmount: "1599",
@@ -299,7 +314,14 @@ export const SEED_PROJECTS: SeedProject[] = [
         brand: "Sage",
         model: "Bambino Plus",
         description: "Compact 54mm machine with automatic milk steaming and a thermocoil.",
-        sourceUrl: "https://www.coolblue.nl/product/830655/sage-the-bambino-plus-stainless-steel.html",
+        sourceUrl: "https://www.sageappliances.com/uk/en/products/espresso/bes500.html",
+        shops: [
+          {
+            name: "Coolblue",
+            url: "https://www.coolblue.nl/product/830655/sage-the-bambino-plus-stainless-steel.html",
+            price: "399",
+          },
+        ],
         imageUrl: "https://www.homegrounds.co/wp-content/uploads/2020/12/Breville-Bambino.jpg",
         targetAmount: "399",
         status: "rejected",
@@ -394,7 +416,14 @@ export const SEED_PROJECTS: SeedProject[] = [
         brand: "iRobot",
         model: "Roomba Combo j9+",
         description: "Roomba vacuum and retractable mop with a self-emptying dock.",
-        sourceUrl: "https://www.coolblue.nl/product/937077/irobot-roomba-combo-j9.html",
+        sourceUrl: "https://www.irobot.com/en_US/roomba-combo-j9plus-robot-plus-autoempty-dock/C955020.html",
+        shops: [
+          {
+            name: "Coolblue",
+            url: "https://www.coolblue.nl/product/937077/irobot-roomba-combo-j9.html",
+            price: "999",
+          },
+        ],
         targetAmount: "999",
         status: "research",
         specs: [

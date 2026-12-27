@@ -27,11 +27,9 @@ import {
 } from "@/modules/identity/public";
 import {
   getWishlistIntent,
-  listPurchaseRecordsForProject,
   listWishlistIntents,
-  type PurchaseRecordDto,
   type WishlistIntentDto,
-} from "@/modules/purchases/public";
+} from "@/modules/wishlist/public";
 import {
   changeWorkflow,
   createProject,
@@ -74,7 +72,6 @@ export interface ProjectSummary {
 }
 
 export interface ProjectDetail extends ProjectSummary {
-  purchases: PurchaseRecordDto[];
   activity: ActivityItem[];
   grants: ProjectGrantDto[] | null;
   shareableUsers: Array<{
@@ -195,7 +192,6 @@ export async function getProjectDetail(
   if (!project) throw new AppError("not_found", "Project not found");
   const products = await listProductsForProject(db, projectId);
   const wishlist = await getWishlistIntent(db, projectId);
-  const purchases = await listPurchaseRecordsForProject(db, projectId);
   const activity = await listActivityForProjects(db, [projectId], 200);
   const permissions = permissionsFor(
     await getProjectRolePermissions(db, role),
@@ -233,7 +229,6 @@ export async function getProjectDetail(
     permissions,
     products,
     wishlist,
-    purchases,
     activity,
     grants,
     shareableUsers,

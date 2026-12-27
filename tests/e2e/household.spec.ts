@@ -140,7 +140,7 @@ test("passkey enrollment, login and project capture work", async ({ browser }) =
   await admin.context.close();
 });
 
-test("priority and workflow stay independent, and partner purchases stay explicit", async ({
+test("priority and workflow stay independent, and partner access stays explicit", async ({
   browser,
 }) => {
   const admin = await adminPage(browser);
@@ -197,7 +197,7 @@ test("priority and workflow stay independent, and partner purchases stay explici
 
   await page.getByRole("button", { name: "Share", exact: true }).click();
   await page.locator("#share-user").selectOption({ label: `${partner.name} (${partner.email})` });
-  await page.locator("#share-role").selectOption("purchase_manager");
+  await page.locator("#share-role").selectOption("viewer");
   await page.getByRole("button", { name: "Add to project" }).click();
   await page.getByRole("button", { name: "Close" }).click();
 
@@ -206,13 +206,8 @@ test("priority and workflow stay independent, and partner purchases stay explici
   await partnerPage.getByRole("link", { name: /Wishlist/ }).click();
   await partnerPage.waitForURL("**/wishlist");
   await expect(partnerPage.getByText(productName).first()).toBeVisible();
-  await partnerPage.locator("summary", { hasText: "Record a purchase" }).click();
-  await partnerPage.locator("input[inputmode='decimal']").last().fill("249.99");
-  await partnerPage.getByRole("button", { name: "Record purchase" }).click();
-  await expect(partnerPage.getByText("Bought").first()).toBeVisible();
 
   await page.goto(projectUrl);
-  await expect(page.getByText("249.99").first()).toBeVisible();
   await page.locator("summary", { hasText: "Stage" }).click();
   await page.getByRole("button", { name: "Mark purchased and complete" }).click();
   await expect(page.getByText("Completed").first()).toBeVisible();
@@ -343,7 +338,29 @@ test("project and product images upload, and single-line names edit inline", asy
   await expect(page.getByRole("button", { name: "Edit product name" })).toHaveText(
     renamedProduct,
   );
-  await expect(page.locator('img[src*="/products/"][src*="/image?v="]').first()).toBeVisible();
+  await expect(page.locator('img[src*="/products/"][src*="/images/"]').first()).toBeVisible();
+
+  await page.locator("#product-image-upload").setInputFiles("tests/fixtures/pixel.png");
+  await expect(page.getByRole("button", { name: "View image 2" })).toBeVisible();
+  await page.getByRole("button", { name: "Set cover" }).click();
+  await expect(page.getByText("Cover", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Add shop" }).click();
+  const shopDialog = page.locator("dialog[open]");
+  await shopDialog.locator("#shop-name").fill("Expensive shop");
+  await shopDialog.locator("#shop-url").fill("https://example.com/expensive");
+  await shopDialog.locator("#shop-price").fill("120");
+  await shopDialog.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("link", { name: "Expensive shop" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Add shop" }).click();
+  const cheapDialog = page.locator("dialog[open]");
+  await cheapDialog.locator("#shop-name").fill("Cheap shop");
+  await cheapDialog.locator("#shop-url").fill("https://example.com/cheap");
+  await cheapDialog.locator("#shop-price").fill("80");
+  await cheapDialog.getByRole("button", { name: "Save" }).click();
+  const shops = page.getByRole("list", { name: "Shops" });
+  await expect(shops.getByRole("link")).toHaveText(["Cheap shop", "Expensive shop"]);
   await admin.context.close();
 });
 

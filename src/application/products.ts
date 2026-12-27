@@ -7,15 +7,26 @@ import {
 } from "@/modules/activity/public";
 import { getAsset } from "@/modules/media/public";
 import {
-  listPurchaseRecordsForProduct,
-  type PurchaseRecordDto,
-} from "@/modules/purchases/public";
-import {
+  addProductImage as addProductImageModule,
   changeProductStatus as changeProductStatusModule,
   createProduct,
+  createProductShop,
+  deleteProductShop,
+  ensureProductImageCover,
+  getProductImageRow,
   getProductInProject,
+  getProductShop,
+  listProductImages,
+  listProductShops,
+  moveProductImage as moveProductImageModule,
+  removeProductImage as removeProductImageModule,
+  removeProductImageCover,
+  setProductImageCover as setProductImageCoverModule,
   updateProduct,
+  updateProductShop,
   type ProductDto,
+  type ProductImageDto,
+  type ProductShopDto,
   type ProductStatus,
 } from "@/modules/products/public";
 import { getProject } from "@/modules/projects/public";
@@ -36,10 +47,11 @@ import {
 
 export interface ProductDetail {
   product: ProductDto;
-  project: { id: string; title: string; imageAssetId: string | null };
+  project: { id: string; title: string };
   role: ProjectRole;
   permissions: Record<Permission, boolean>;
-  purchases: PurchaseRecordDto[];
+  images: ProductImageDto[];
+  shops: ProductShopDto[];
   activity: ActivityItem[];
 }
 
@@ -83,6 +95,13 @@ export async function addProduct(
       targetPrice,
       createdBy: actor.id,
     });
+    if (input.imageAssetId) {
+      await ensureProductImageCover(tx, {
+        productId: created.id,
+        assetId: input.imageAssetId,
+        createdBy: actor.id,
+      });
+    }
     await recordAuditEvent(tx, {
       eventType: "product.created",
       scopeType: "product",
@@ -170,7 +189,19 @@ export async function updateProductDetails(
 
   if (Object.keys(changes).length === 0) return before;
   return db.transaction(async (tx) => {
-    const updated = await updateProduct(tx, productId, changes);
+    let updated = await updateProduct(tx, productId, changes);
+    if (input.imageAssetId !== undefined) {
+      if (input.imageAssetId) {
+        await ensureProductImageCover(tx, {
+          productId,
+          assetId: input.imageAssetId,
+          createdBy: actor.id,
+        });
+      } else {
+        await removeProductImageCover(tx, productId);
+      }
+      updated = (await getProductInProject(tx, projectId, productId)) as ProductDto;
+    }
     if (sameProduct(before, updated)) return before;
     await recordAuditEvent(tx, {
       eventType: "product.updated",
@@ -227,14 +258,229 @@ export async function getProductDetail(
   if (!product) throw new AppError("not_found", "Product not found");
   const project = await getProject(db, projectId);
   if (!project) throw new AppError("not_found", "Project not found");
-  const purchases = await listPurchaseRecordsForProduct(db, projectId, productId);
+  const images = await listProductImages(db, productId);
+  const shops = await listProductShops(db, productId);
   const activity = await listActivityForProduct(db, projectId, productId, 200);
   return {
     product,
-    project: { id: project.id, title: project.title, imageAssetId: project.imageAssetId },
+    project: { id: project.id, title: project.title },
     role,
     permissions: permissionsFor(await getProjectRolePermissions(db, role), actor.scopes),
-    purchases,
+    images,
+    shops,
     activity,
   };
+}
+
+export async function addProductShop(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  input: {
+    name: string;
+    url: string;
+    price?: string | null;
+    currency?: string | null;
+  },
+): Promise<ProductShopDto> {
+  await requireProjectPermission(db, actor, projectId, "product.manage");
+  const product = await getProductInProject(db, projectId, productId);
+  if (!product) throw new AppError("not_found", "Product not found");
+  const price = parseOptionalMoney(input.price, input.currency, env.defaultCurrency);
+  return db.transaction(async (tx) => {
+    const shop = await createProductShop(tx, {
+      productId,
+      name: input.name,
+      url: input.url,
+      price,
+      createdBy: actor.id,
+    });
+    await recordAuditEvent(tx, {
+      eventType: "product.shop_added",
+      scopeType: "product",
+      projectId,
+      productId,
+      targetType: "product_shop",
+      targetId: shop.id,
+      actor: actorRef(actor),
+      newValues: { shopName: shop.name, shopUrl: shop.url, price: shop.price },
+    });
+    return shop;
+  });
+}
+
+export async function changeProductShop(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  shopId: string,
+  input: {
+    name?: string;
+    url?: string;
+    price?: string | null;
+    currency?: string | null;
+  },
+): Promise<ProductShopDto> {
+  await requireProjectPermission(db, actor, projectId, "product.manage");
+  const shop = await getProductShop(db, shopId);
+  if (!shop || shop.productId !== productId) throw new AppError("not_found", "Shop not found");
+  const price =
+    input.price !== undefined || input.currency !== undefined
+      ? parseOptionalMoney(input.price ?? null, input.currency, env.defaultCurrency)
+      : undefined;
+  return db.transaction(async (tx) => {
+    const updated = await updateProductShop(tx, shopId, {
+      name: input.name,
+      url: input.url,
+      price,
+    });
+    await recordAuditEvent(tx, {
+      eventType: "product.shop_updated",
+      scopeType: "product",
+      projectId,
+      productId,
+      targetType: "product_shop",
+      targetId: shopId,
+      actor: actorRef(actor),
+      previousValues: { shopName: shop.name, shopUrl: shop.url, price: shop.price },
+      newValues: { shopName: updated.name, shopUrl: updated.url, price: updated.price },
+    });
+    return updated;
+  });
+}
+
+export async function removeProductShop(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  shopId: string,
+): Promise<void> {
+  await requireProjectPermission(db, actor, projectId, "product.manage");
+  const shop = await getProductShop(db, shopId);
+  if (!shop || shop.productId !== productId) throw new AppError("not_found", "Shop not found");
+  await db.transaction(async (tx) => {
+    await deleteProductShop(tx, shopId);
+    await recordAuditEvent(tx, {
+      eventType: "product.shop_removed",
+      scopeType: "product",
+      projectId,
+      productId,
+      targetType: "product_shop",
+      targetId: shopId,
+      actor: actorRef(actor),
+      previousValues: { shopName: shop.name, shopUrl: shop.url, price: shop.price },
+    });
+  });
+}
+
+async function requireProductImage(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  imageId: string,
+): Promise<ProductImageDto> {
+  await requireProjectPermission(db, actor, projectId, "product.manage");
+  const product = await getProductInProject(db, projectId, productId);
+  if (!product) throw new AppError("not_found", "Product not found");
+  const image = await getProductImageRow(db, imageId);
+  if (!image || image.productId !== productId) throw new AppError("not_found", "Image not found");
+  return image;
+}
+
+export async function addProductImage(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  assetId: string,
+): Promise<ProductImageDto> {
+  await requireProjectPermission(db, actor, projectId, "product.manage");
+  const product = await getProductInProject(db, projectId, productId);
+  if (!product) throw new AppError("not_found", "Product not found");
+  const asset = await getAsset(db, assetId);
+  if (!asset) throw new AppError("validation", "Image not found");
+  return db.transaction(async (tx) => {
+    const image = await addProductImageModule(tx, {
+      productId,
+      assetId,
+      createdBy: actor.id,
+    });
+    await recordAuditEvent(tx, {
+      eventType: "product.image_added",
+      scopeType: "product",
+      projectId,
+      productId,
+      targetType: "product_image",
+      targetId: image.id,
+      actor: actorRef(actor),
+      newValues: { assetId },
+    });
+    return image;
+  });
+}
+
+export async function setProductImageCover(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  imageId: string,
+): Promise<ProductImageDto> {
+  await requireProductImage(actor, projectId, productId, imageId);
+  return db.transaction(async (tx) => {
+    const image = await setProductImageCoverModule(tx, productId, imageId);
+    await recordAuditEvent(tx, {
+      eventType: "product.image_cover_changed",
+      scopeType: "product",
+      projectId,
+      productId,
+      targetType: "product_image",
+      targetId: image.id,
+      actor: actorRef(actor),
+      newValues: { assetId: image.assetId },
+    });
+    return image;
+  });
+}
+
+export async function removeProductImage(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  imageId: string,
+): Promise<void> {
+  await requireProductImage(actor, projectId, productId, imageId);
+  await db.transaction(async (tx) => {
+    await removeProductImageModule(tx, productId, imageId);
+    await recordAuditEvent(tx, {
+      eventType: "product.image_removed",
+      scopeType: "product",
+      projectId,
+      productId,
+      targetType: "product_image",
+      targetId: imageId,
+      actor: actorRef(actor),
+    });
+  });
+}
+
+export async function moveProductImage(
+  actor: ApplicationActor,
+  projectId: string,
+  productId: string,
+  imageId: string,
+  direction: "up" | "down",
+): Promise<void> {
+  await requireProductImage(actor, projectId, productId, imageId);
+  await db.transaction(async (tx) => {
+    await moveProductImageModule(tx, productId, imageId, direction);
+    await recordAuditEvent(tx, {
+      eventType: "product.image_reordered",
+      scopeType: "product",
+      projectId,
+      productId,
+      targetType: "product_image",
+      targetId: imageId,
+      actor: actorRef(actor),
+      newValues: { direction },
+    });
+  });
 }

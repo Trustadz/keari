@@ -22,8 +22,8 @@ Keari is a standalone product. It may communicate with other household apps, inc
 1. **User judgement is authoritative.** AI contributes information and reasoning; it does not decide which product must be purchased or automatically prioritise projects.
 2. **Progressive complexity.** A title or URL is sufficient to capture something. Requirements, comparisons, monitoring and detailed research are optional.
 3. **Automation should lower maintenance.** Prefer source-backed enrichment and reusable deterministic extraction. Use AI when interpretation, configuration, verification or recovery is needed.
-4. **Preserve context.** Research, rejection reasons, previous values and purchase history remain available and attributable.
-5. **Explicit boundaries.** Projects, products, research, offers and purchases have distinct behaviour. Changes in one do not silently mutate another.
+4. **Preserve context.** Research, rejection reasons and previous values remain available and attributable.
+5. **Explicit boundaries.** Projects, products, research, offers and project outcome have distinct behaviour. Changes in one do not silently mutate another.
 6. **Practical household utility over platform ambition.** Build a usable, deployable MVP, invite feedback from actual users, and refine it. Avoid speculative features.
 
 ## 3. Concepts
@@ -37,12 +37,13 @@ Keari is a standalone product. It may communicate with other household apps, inc
 | Specification | A factual claim about a specific product. May stand alone, with sources and uncertainty; it need not correspond to a requirement. |
 | Offer | A specific retailer/seller listing for a particular product variant and condition. |
 | Price observation | A dated measurement of an offer, separate from the current product price and from check failures. |
-| Purchase | A record that an intended product was acquired, with optional purchase details. |
+| Shop | A product-level buy page with a retailer, URL and optional manually entered asking price. |
+| Product image | An ordered image of a product; the first image is its cover. |
 | Comment / activity | Historical context: what changed, who did it, when, and optionally why. |
 
 Every board card represents a purchase project. Adding a product directly creates a project and its first product together. A simple project need not expose the extra hierarchy in the UI. A product can later be compared with alternatives without recreating the project.
 
-V1 assumes a project-scoped product record, not a universal product catalogue. Separate purchases may reuse the same model name without requiring deduplication across projects. More than one product can be selected or recorded as bought within one project. This is a pragmatic default to cover sets of paints and similar cases without a basket/BOM model; completing the project is an explicit action, not an inference that one candidate was bought.
+V1 assumes a project-scoped product record, not a universal product catalogue. Separate purchases may reuse the same model name without requiring deduplication across projects. More than one product can be selected within one project. This is a pragmatic default to cover sets of paints and similar cases without a basket/BOM model; completing the project is an explicit action, not an inference that one candidate was bought.
 
 ## 4. Core experience
 
@@ -57,8 +58,8 @@ V1 assumes a project-scoped product record, not a universal product catalogue. S
 
 ### 4.2 Product research
 
-- Create, edit and retain candidates. Product stages: Candidate, Research, Shortlist, Selected and Rejected. Selected and Rejected share a final board column, with Rejected underneath. Selected means intended purchase; recording the purchase is separate. Users may reconsider previously rejected products.
-- Allow product enrichment through an AI research agent: identity, images if available, specifications, reviews, independent evidence and offers. The resulting data must carry source URLs and evidence/date where available. Imported factual claims must not silently overwrite contradictory facts or user corrections.
+- Create, edit and retain candidates. Product stages: Candidate, Research, Shortlist, Selected and Rejected. Selected and Rejected share a final board column, with Rejected underneath. Selected means intended purchase. Users may reconsider previously rejected products.
+- Allow product enrichment through an AI research agent: identity, images, specifications, reviews, independent evidence and shops. Product images are manageable and ordered, with the first as cover. Product shops are manually entered buy pages with optional prices, sorted by known price; the official manufacturer page is separate. The resulting data must carry source URLs and evidence/date where available. Imported factual claims must not silently overwrite contradictory facts or user corrections.
 - Keep specifications flexible; allow free-form values, with optional units and source references. If the same field appears under different names, allow a user to link them as comparable fields. Initial duplicates are acceptable; don't demand a product-category ontology or manual mapping before comparing.
 - Have a simple project-level MoSCoW list: Must, Should, Could, Won't. Requirements are text with optional expected values, not rules in a formal expression language. Two Shoulds do not imply equal weighting.
 - A user can qualify any product against any requirement directly in a comparison table (Met, Partial, Not met, Unknown/not assessed), add notes and accept or decline AI suggestions. If a Must is assessed Not met, flag a conflict. Partial/Unknown on a Must is an unresolved assessment, not a known failure. A conflict does not automatically remove, reject or block selection. Won't means out of scope unless the user explicitly writes a concern; no automated penalty.
@@ -74,12 +75,12 @@ V1 assumes a project-scoped product record, not a universal product catalogue. S
 - Show accepted price trend across offers, last seen/accepted price and time, stock and verification/failure state. A real large sale should be preserved after verification, not discarded.
 - Provide an in-app attention surface for target price crossings, meaningful findings and persistent failures. Notification preference tuning can evolve based on use. Never buy automatically.
 
-### 4.4 Wishlist and fulfilment
+### 4.4 Wishlist and project outcome
 
 - Wishlist is a filtered/shared presentation of projects and intended/preferred products, not a duplicate product database. Membership is independent of status, rank and monitoring. Support exact product / alternatives acceptable / still deciding, with optional notes.
-- All access requires login, including direct routes, images/files and APIs carrying private data. V1 is a household, not a public wishlist service. Partner can see shared projects and record purchases through a project role.
-- A purchase record may include actual price, currency, seller, quantity and date, plus optional reason. Allow correcting or voiding it with history. Marking one product as bought must not automatically complete a project that may contain several intended products.
-- Offer an explicit complete-project action and optional pause-monitoring action as part of purchase registration. Users can confirm both in one clear flow; the system should not silently complete projects or stop unrelated monitoring just because an entity status changes.
+- All access requires login, including direct routes, images/files and APIs carrying private data. V1 is a household, not a public wishlist service. Partners can see shared projects.
+- Recording a purchase is not part of the MVP. "Purchased" is a project workflow outcome. Completing a project is an explicit action and never follows from selecting or buying a candidate.
+- Marking one product as selected or marking the project purchased must not automatically complete a project that may contain several intended products.
 
 ### 4.5 Comments, history and research attention
 
@@ -91,7 +92,7 @@ V1 assumes a project-scoped product record, not a universal product catalogue. S
 ### 4.6 Accounts, access and external AI
 
 - App roles: Admin (administration and settings) and User (normal use). App administration does not imply normal access to every private project. Admin is a trusted system operator, not a guarantee of secrecy against direct database access.
-- Project roles are collections of permissions (default Owner, Contributor, Researcher, Price Monitor, Purchase Manager, Viewer). Admins can define additional roles. Humans and agents use the same permission mechanism. Project owners manage sharing; absence of grants means denial.
+- Project roles are collections of permissions (default Owner, Contributor, Researcher, Price Monitor, Viewer). Admins can define additional roles. Humans and agents use the same permission mechanism. Project owners manage sharing; absence of grants means denial.
 - Establish project-scoped role assignments and additive inheritance from a granted scope to its subordinate products. Product-level direct assignment is designed for, but full editing UI and exceptional deny/override policies are deferred in MVP. Application administration grants do not automatically cascade into private project data.
 - Independent registered agent/service identities, separate from humans, authenticated using revocable credentials. Audit actual actor and initiator separately. No trusting a client-supplied agent identity. User chooses which operations agents may perform.
 - REST API and MCP tools call the same validated operations and enforce the same access controls. External clients can do periodic or on-demand research; Keari owns price-monitoring scheduling and may invoke a configurable AI/agent endpoint for extraction assistance. External research, model/provider choice and orchestration are pluggable. Normal manual workflows work without AI.
@@ -101,7 +102,7 @@ V1 assumes a project-scoped product record, not a universal product catalogue. S
 
 The first usable release should deliver the above coherent household workflow, with phased implementation and early usable checkpoints. The product does not require perfect extraction across all sites, complete specification coverage, or sophisticated agent tooling. Manual fallbacks are valid, and unresolved automation is visibly labelled.
 
-Test the MVP with actual household scenarios: a single-link gift wishlist, a detailed TV decision with alternatives and Must conflict, a set of independently purchased paint products, a price drop/spike, agent-discovered alternatives, and partner purchase registration. Observe where capture or qualification takes too much effort, which comparisons assist decisions, whether alerts are helpful, and when manual monitoring intervention occurs. Gather feedback from the owner and partner; prioritise changes based on actual use.
+Test the MVP with actual household scenarios: a single-link gift wishlist, a detailed TV decision with alternatives and Must conflict, a set of independently purchased paint products, a price drop/spike and agent-discovered alternatives. Observe where capture or qualification takes too much effort, which comparisons assist decisions, whether alerts are helpful, and when manual monitoring intervention occurs. Gather feedback from the owner and partner; prioritise changes based on actual use.
 
 Not in MVP: public/guest links, concealed gift-management workflow, elaborate multi-household tenancy, personal finance/bank integration, global product taxonomy, automatic scoring or purchasing, market/notification analytics platform, retailer-specific integration catalogue, general AI agent orchestrator, microservices. Optional basic in-app notification thresholds are enough.
 

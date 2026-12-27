@@ -155,22 +155,25 @@ export function describeEvent(event: ActivityEventView): { title: string; detail
       return { title: "Updated a review", detail: text(next.title) };
     case "review.archived":
       return { title: "Archived a review", detail: text(previous.title) };
+    case "product.image_added":
+      return { title: "Added a product image", detail: null };
+    case "product.image_removed":
+      return { title: "Removed a product image", detail: null };
+    case "product.image_cover_changed":
+      return { title: "Changed the product cover image", detail: null };
+    case "product.image_reordered":
+      return { title: "Reordered product images", detail: null };
+    case "product.shop_added":
+      return { title: "Added a shop", detail: text(next.shopName) };
+    case "product.shop_updated":
+      return { title: "Updated a shop", detail: text(next.shopName) };
+    case "product.shop_removed":
+      return { title: "Removed a shop", detail: text(previous.shopName) };
     case "qualification.cleared":
       return {
         title: `Cleared the qualification for ${productName ?? "a product"}`,
         detail: text(next.requirementText),
       };
-    case "purchase.recorded":
-      return {
-        title: "Recorded a purchase",
-        detail: [productName, typeof next.quantity === "number" ? `Quantity ${next.quantity}` : null]
-          .filter(Boolean)
-          .join(" · "),
-      };
-    case "purchase.corrected":
-      return { title: "Corrected a purchase record", detail: productName };
-    case "purchase.voided":
-      return { title: "Voided a purchase record", detail: productName };
     default:
       return { title: event.eventType.replaceAll(".", " "), detail: null };
   }

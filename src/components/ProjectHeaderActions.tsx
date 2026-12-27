@@ -361,7 +361,6 @@ function ShareDialog({
                     <option value="contributor">Contributor</option>
                     <option value="researcher">Researcher</option>
                     <option value="price_monitor">Price Monitor</option>
-                    <option value="purchase_manager">Purchase Manager</option>
                     <option value="owner">Owner</option>
                   </select>
                 </div>

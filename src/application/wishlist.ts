@@ -13,14 +13,12 @@ import {
 import { getProject, listProjects } from "@/modules/projects/public";
 import {
   getWishlistIntent,
-  listPurchaseRecordsForProjects,
   listWishlistIntents,
   removeWishlistIntent,
   setWishlistIntent,
-  type PurchaseRecordDto,
   type WishlistIntentDto,
   type WishlistPreference,
-} from "@/modules/purchases/public";
+} from "@/modules/wishlist/public";
 import { AppError } from "@/shared/errors";
 import {
   actorRef,
@@ -35,7 +33,6 @@ export interface WishlistEntry {
   permissions: Record<Permission, boolean>;
   intent: WishlistIntentDto;
   products: ProductDto[];
-  purchases: PurchaseRecordDto[];
 }
 
 export async function listWishlist(actor: ApplicationActor): Promise<WishlistEntry[]> {
@@ -51,9 +48,8 @@ export async function listWishlist(actor: ApplicationActor): Promise<WishlistEnt
   const projectIds = intents.map((intent) => intent.projectId);
   const projects = (await listProjects(db, projectIds)).filter((project) => !project.archivedAt);
   const visibleIds = projects.map((project) => project.id);
-  const [products, purchases, roleDefinitions] = await Promise.all([
+  const [products, roleDefinitions] = await Promise.all([
     listProductsForProjects(db, visibleIds),
-    listPurchaseRecordsForProjects(db, visibleIds),
     listProjectRoleDefinitions(db),
   ]);
   const permissionsByRole = new Map(
@@ -65,13 +61,6 @@ export async function listWishlist(actor: ApplicationActor): Promise<WishlistEnt
     list.push(product);
     productsByProject.set(product.projectId, list);
   }
-  const purchasesByProject = new Map<string, PurchaseRecordDto[]>();
-  for (const purchase of purchases) {
-    const list = purchasesByProject.get(purchase.projectId) ?? [];
-    list.push(purchase);
-    purchasesByProject.set(purchase.projectId, list);
-  }
-
   return projects.map((project) => {
     const intent = intentByProject.get(project.id);
     const role = roleByProject.get(project.id) as ProjectRole;
@@ -82,7 +71,6 @@ export async function listWishlist(actor: ApplicationActor): Promise<WishlistEnt
       permissions: permissionsFor(permissionsByRole.get(role) ?? [], actor.scopes),
       intent,
       products: productsByProject.get(project.id) ?? [],
-      purchases: purchasesByProject.get(project.id) ?? [],
     };
   });
 }

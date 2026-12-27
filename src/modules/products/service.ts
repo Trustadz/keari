@@ -4,7 +4,7 @@ import { type DatabaseExecutor } from "@/platform/db";
 import { AppError } from "@/shared/errors";
 import type { Money } from "@/shared/money";
 import { moneyFromParts, normalizeCurrency } from "@/shared/money";
-import { product } from "./schema";
+import { product, productImage, productShop } from "./schema";
 
 export const PRODUCT_STATUSES = [
   "candidate",
@@ -248,4 +248,299 @@ export async function changeProductStatus(
     .returning();
   if (!updated) throw new AppError("not_found", "Product not found");
   return toProductDto(updated);
+}
+
+export interface ProductShopDto {
+  id: string;
+  productId: string;
+  name: string;
+  url: string;
+  price: Money | null;
+  createdBy: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+function toProductShopDto(row: typeof productShop.$inferSelect): ProductShopDto {
+  return {
+    id: row.id,
+    productId: row.productId,
+    name: row.name,
+    url: row.url,
+    price: moneyFromParts(row.priceAmountMinor, row.priceCurrency),
+    createdBy: row.createdBy,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+function validateShopName(value: string): string {
+  const name = value.trim();
+  if (!name) throw new AppError("validation", "Shop name is required");
+  if (name.length > 200) throw new AppError("validation", "Shop name is too long");
+  return name;
+}
+
+function validateShopUrl(value: string): string {
+  const url = normalizeOptionalUrl(value, "Shop URL");
+  if (!url) throw new AppError("validation", "Shop URL is required");
+  return url;
+}
+
+export async function listProductShops(
+  executor: DatabaseExecutor,
+  productId: string,
+): Promise<ProductShopDto[]> {
+  const rows = await executor
+    .select()
+    .from(productShop)
+    .where(eq(productShop.productId, productId))
+    .orderBy(asc(productShop.priceAmountMinor), asc(productShop.createdAt));
+  return rows.map(toProductShopDto);
+}
+
+export async function getProductShop(
+  executor: DatabaseExecutor,
+  shopId: string,
+): Promise<ProductShopDto | null> {
+  const [row] = await executor
+    .select()
+    .from(productShop)
+    .where(eq(productShop.id, shopId))
+    .limit(1);
+  return row ? toProductShopDto(row) : null;
+}
+
+export async function createProductShop(
+  executor: DatabaseExecutor,
+  input: {
+    productId: string;
+    name: string;
+    url: string;
+    price?: Money | null;
+    createdBy: string;
+  },
+): Promise<ProductShopDto> {
+  if (input.price && input.price.amountMinor < 0) {
+    throw new AppError("validation", "Shop price cannot be negative");
+  }
+  const id = randomUUID();
+  await executor.insert(productShop).values({
+    id,
+    productId: input.productId,
+    name: validateShopName(input.name),
+    url: validateShopUrl(input.url),
+    priceAmountMinor: input.price?.amountMinor ?? null,
+    priceCurrency: input.price ? normalizeCurrency(input.price.currency) : null,
+    createdBy: input.createdBy,
+  });
+  return (await getProductShop(executor, id)) as ProductShopDto;
+}
+
+export async function updateProductShop(
+  executor: DatabaseExecutor,
+  shopId: string,
+  input: {
+    name?: string;
+    url?: string;
+    price?: Money | null;
+  },
+): Promise<ProductShopDto> {
+  const values: Partial<typeof productShop.$inferInsert> = {};
+  if (input.name !== undefined) values.name = validateShopName(input.name);
+  if (input.url !== undefined) values.url = validateShopUrl(input.url);
+  if (input.price !== undefined) {
+    if (input.price && input.price.amountMinor < 0) {
+      throw new AppError("validation", "Shop price cannot be negative");
+    }
+    values.priceAmountMinor = input.price?.amountMinor ?? null;
+    values.priceCurrency = input.price ? normalizeCurrency(input.price.currency) : null;
+  }
+  const [updated] = await executor
+    .update(productShop)
+    .set(values)
+    .where(eq(productShop.id, shopId))
+    .returning();
+  if (!updated) throw new AppError("not_found", "Shop not found");
+  return toProductShopDto(updated);
+}
+
+export async function deleteProductShop(
+  executor: DatabaseExecutor,
+  shopId: string,
+): Promise<void> {
+  const [deleted] = await executor
+    .delete(productShop)
+    .where(eq(productShop.id, shopId))
+    .returning();
+  if (!deleted) throw new AppError("not_found", "Shop not found");
+}
+
+export interface ProductImageDto {
+  id: string;
+  productId: string;
+  assetId: string;
+  position: number;
+  createdBy: string;
+  createdAt: Date;
+}
+
+function toProductImageDto(row: typeof productImage.$inferSelect): ProductImageDto {
+  return {
+    id: row.id,
+    productId: row.productId,
+    assetId: row.assetId,
+    position: row.position,
+    createdBy: row.createdBy,
+    createdAt: row.createdAt,
+  };
+}
+
+export async function listProductImages(
+  executor: DatabaseExecutor,
+  productId: string,
+): Promise<ProductImageDto[]> {
+  const rows = await executor
+    .select()
+    .from(productImage)
+    .where(eq(productImage.productId, productId))
+    .orderBy(asc(productImage.position), asc(productImage.createdAt));
+  return rows.map(toProductImageDto);
+}
+
+export async function getProductImageRow(
+  executor: DatabaseExecutor,
+  imageId: string,
+): Promise<ProductImageDto | null> {
+  const [row] = await executor
+    .select()
+    .from(productImage)
+    .where(eq(productImage.id, imageId))
+    .limit(1);
+  return row ? toProductImageDto(row) : null;
+}
+
+async function writeImagePositions(
+  executor: DatabaseExecutor,
+  images: ProductImageDto[],
+): Promise<void> {
+  for (const [position, image] of images.entries()) {
+    await executor
+      .update(productImage)
+      .set({ position })
+      .where(eq(productImage.id, image.id));
+  }
+}
+
+async function syncCoverFromImages(
+  executor: DatabaseExecutor,
+  productId: string,
+): Promise<void> {
+  const images = await listProductImages(executor, productId);
+  await executor
+    .update(product)
+    .set({ imageAssetId: images[0]?.assetId ?? null })
+    .where(eq(product.id, productId));
+}
+
+export async function addProductImage(
+  executor: DatabaseExecutor,
+  input: { productId: string; assetId: string; createdBy: string },
+): Promise<ProductImageDto> {
+  const existingProduct = await getProduct(executor, input.productId);
+  if (!existingProduct) throw new AppError("not_found", "Product not found");
+  const images = await listProductImages(executor, input.productId);
+  const id = randomUUID();
+  const position = images.length === 0 ? 0 : Math.max(...images.map((image) => image.position)) + 1;
+  await executor.insert(productImage).values({
+    id,
+    productId: input.productId,
+    assetId: input.assetId,
+    position,
+    createdBy: input.createdBy,
+  });
+  if (images.length === 0 || !existingProduct.imageAssetId) {
+    await executor.update(product).set({ imageAssetId: input.assetId }).where(eq(product.id, input.productId));
+  }
+  return (await getProductImageRow(executor, id)) as ProductImageDto;
+}
+
+export async function setProductImageCover(
+  executor: DatabaseExecutor,
+  productId: string,
+  imageId: string,
+): Promise<ProductImageDto> {
+  const images = await listProductImages(executor, productId);
+  const target = images.find((image) => image.id === imageId);
+  if (!target) throw new AppError("not_found", "Image not found");
+  const reordered = [target, ...images.filter((image) => image.id !== imageId)];
+  await writeImagePositions(executor, reordered);
+  await executor.update(product).set({ imageAssetId: target.assetId }).where(eq(product.id, productId));
+  return (await getProductImageRow(executor, imageId)) as ProductImageDto;
+}
+
+export async function removeProductImage(
+  executor: DatabaseExecutor,
+  productId: string,
+  imageId: string,
+): Promise<void> {
+  const [deleted] = await executor
+    .delete(productImage)
+    .where(and(eq(productImage.id, imageId), eq(productImage.productId, productId)))
+    .returning();
+  if (!deleted) throw new AppError("not_found", "Image not found");
+  const remaining = await listProductImages(executor, productId);
+  await writeImagePositions(executor, remaining);
+  await syncCoverFromImages(executor, productId);
+}
+
+export async function moveProductImage(
+  executor: DatabaseExecutor,
+  productId: string,
+  imageId: string,
+  direction: "up" | "down",
+): Promise<void> {
+  const images = await listProductImages(executor, productId);
+  const index = images.findIndex((image) => image.id === imageId);
+  if (index === -1) throw new AppError("not_found", "Image not found");
+  const targetIndex = direction === "up" ? index - 1 : index + 1;
+  if (targetIndex < 0 || targetIndex >= images.length) return;
+  const reordered = [...images];
+  const [moved] = reordered.splice(index, 1);
+  reordered.splice(targetIndex, 0, moved);
+  await writeImagePositions(executor, reordered);
+  await syncCoverFromImages(executor, productId);
+}
+
+export async function ensureProductImageCover(
+  executor: DatabaseExecutor,
+  input: { productId: string; assetId: string; createdBy: string },
+): Promise<void> {
+  const images = await listProductImages(executor, input.productId);
+  let target = images.find((image) => image.assetId === input.assetId);
+  if (!target) {
+    target = await addProductImage(executor, input);
+  }
+  const current = await listProductImages(executor, input.productId);
+  const reordered = [target, ...current.filter((image) => image.id !== target.id)];
+  await writeImagePositions(executor, reordered);
+  await executor
+    .update(product)
+    .set({ imageAssetId: input.assetId })
+    .where(eq(product.id, input.productId));
+}
+
+export async function removeProductImageCover(
+  executor: DatabaseExecutor,
+  productId: string,
+): Promise<void> {
+  const images = await listProductImages(executor, productId);
+  if (images.length === 0) {
+    await executor.update(product).set({ imageAssetId: null }).where(eq(product.id, productId));
+    return;
+  }
+  await executor.delete(productImage).where(eq(productImage.id, images[0].id));
+  const remaining = await listProductImages(executor, productId);
+  await writeImagePositions(executor, remaining);
+  await syncCoverFromImages(executor, productId);
 }

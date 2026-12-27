@@ -51,21 +51,10 @@ describe("event descriptions", () => {
     const result = describeEvent(
       event({
         eventType: "access.granted",
-        newValues: { role: "purchase_manager", targetName: "Robin" },
+        newValues: { role: "viewer", targetName: "Robin" },
       }),
     );
     expect(result.title).toBe("Shared the project with Robin");
-    expect(result.detail).toBe("Role: Purchase Manager");
-  });
-
-  it("describes a recorded purchase without implying completion", () => {
-    const result = describeEvent(
-      event({
-        eventType: "purchase.recorded",
-        newValues: { productName: "Paints", quantity: 2 },
-      }),
-    );
-    expect(result.title).toBe("Recorded a purchase");
-    expect(result.detail).toBe("Paints · Quantity 2");
+    expect(result.detail).toBe("Role: Viewer");
   });
 });

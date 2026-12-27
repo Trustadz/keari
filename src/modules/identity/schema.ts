@@ -55,7 +55,7 @@ export const projectGrant = identitySchema.table(
       .notNull()
       .references(() => principal.id, { onDelete: "restrict" }),
     role: text("role", {
-      enum: ["owner", "contributor", "researcher", "price_monitor", "purchase_manager", "viewer"],
+      enum: ["owner", "contributor", "researcher", "price_monitor", "viewer"],
     }).notNull(),
     grantedBy: text("granted_by")
       .notNull()

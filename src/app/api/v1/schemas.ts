@@ -2,7 +2,7 @@ import { z } from "zod";
 import { APP_ROLES, PROJECT_ROLES } from "@/modules/identity/public";
 import { PRODUCT_STATUSES } from "@/modules/products/public";
 import { PROJECT_WORKFLOWS } from "@/modules/projects/public";
-import { WISHLIST_PREFERENCES } from "@/modules/purchases/public";
+import { WISHLIST_PREFERENCES } from "@/modules/wishlist/public";
 import {
   MOSCOW_VALUES,
   PROPOSAL_KINDS,
@@ -217,28 +217,26 @@ export const productStatusSchema = z.object({
   reason: optionalText,
 });
 
-export const purchaseCreateSchema = z.object({
-  productId: z.string().min(1),
-  quantity: z.number().int().min(1).max(100000),
-  acquiredOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  amount: optionalMoney,
-  currency: optionalMoney,
-  retailer: optionalText,
-  note: optionalText,
+export const productImageCreateSchema = z.object({
+  assetId: z.string().min(1),
 });
 
-export const purchaseCorrectionSchema = z.object({
-  quantity: z.number().int().min(1).max(100000),
-  acquiredOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  amount: optionalMoney,
-  currency: optionalMoney,
-  retailer: optionalText,
-  note: optionalText,
-  reason: optionalText,
+export const productImageMoveSchema = z.object({
+  direction: z.enum(["up", "down"]),
 });
 
-export const purchaseVoidSchema = z.object({
-  reason: optionalText,
+export const productShopCreateSchema = z.object({
+  name: z.string().min(1).max(200),
+  url: z.string().url().max(2048),
+  price: optionalMoney,
+  currency: optionalMoney,
+});
+
+export const productShopUpdateSchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  url: z.string().url().max(2048).optional(),
+  price: optionalMoney,
+  currency: optionalMoney,
 });
 
 export const commentCreateSchema = z.object({

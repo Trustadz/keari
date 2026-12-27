@@ -113,6 +113,20 @@
       "when": 1798125435395,
       "tag": "0015_product_research_status",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798125435396,
+      "tag": "0016_remove_purchases_and_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798125435397,
+      "tag": "0017_product_shops_and_images",
+      "breakpoints": true
     }
   ]
 }

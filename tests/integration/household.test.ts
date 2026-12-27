@@ -31,14 +31,16 @@ import {
 } from "@/application/projects";
 import {
   addProduct,
+  addProductImage,
+  addProductShop,
+  changeProductShop,
   changeProductStatus,
   getProductDetail,
+  moveProductImage,
+  removeProductImage,
+  removeProductShop,
+  setProductImageCover,
 } from "@/application/products";
-import {
-  correctPurchase,
-  recordPurchase,
-  voidPurchase,
-} from "@/application/purchases";
 import {
   listWishlist,
   removeWishlist,
@@ -48,7 +50,12 @@ import { authenticateAgentToken, findValidEnrollmentToken } from "@/modules/iden
 import { createAgent, listAgents, revokeAgentToken } from "@/application/agents";
 import { listRoles, updateRolePermissions } from "@/application/roles";
 import { actorFromAgent } from "@/application/actor";
-import { getProjectImage, getProductImage, uploadImage } from "@/application/media";
+import {
+  getProductImage,
+  getProductImageById,
+  getProjectImage,
+  uploadImage,
+} from "@/application/media";
 import {
   acceptProposal,
   addRequirement,
@@ -75,7 +82,7 @@ let userCounter = 0;
 async function resetDatabase(): Promise<void> {
   await db.execute(
     sql.raw(
-      `DROP SCHEMA IF EXISTS "identity", "projects", "products", "purchases", "activity", "media", "research", "platform" CASCADE`,
+      `DROP SCHEMA IF EXISTS "identity", "projects", "products", "wishlist", "purchases", "activity", "media", "research", "platform" CASCADE`,
     ),
   );
   await runMigrations();
@@ -144,7 +151,7 @@ describe("project access and visibility", () => {
     await grantProjectAccess(owner.actor, project.id, stranger.user.id, "viewer");
     const detail = await getProjectDetail(stranger.actor, project.id);
     expect(detail.role).toBe("viewer");
-    expect(detail.permissions["purchase.record"]).toBe(false);
+    expect(detail.permissions["project.workflow"]).toBe(false);
 
     await revokeProjectAccess(owner.actor, project.id, stranger.user.id);
     await expect(getProjectDetail(stranger.actor, project.id)).rejects.toMatchObject({
@@ -200,73 +207,22 @@ describe("workflow, priority and product decisions stay independent", () => {
     });
   });
 
-  it("records a purchase without completing the project, then requires an explicit completion", async () => {
+  it("marks a project purchased only on explicit completion", async () => {
     const owner = await human();
     const { project, product } = await projectWithProduct(owner.actor);
 
-    await recordPurchase(owner.actor, {
-      projectId: project.id,
-      productId: product.id,
-      quantity: 2,
-      acquiredOn: "2026-12-24",
-      amount: "99.50",
-      currency: "EUR",
-      retailer: "Local shop",
-    });
-
-    const afterPurchase = await getProjectDetail(owner.actor, project.id);
-    expect(afterPurchase.project.workflow).not.toBe("purchased");
-    expect(afterPurchase.products[0]?.status).toBe("selected");
-    expect(afterPurchase.purchases).toHaveLength(1);
+    const before = await getProjectDetail(owner.actor, project.id);
+    expect(before.project.workflow).not.toBe("purchased");
+    expect(before.products[0]?.id).toBe(product.id);
 
     await completeProject(owner.actor, project.id);
     const afterCompletion = await getProjectDetail(owner.actor, project.id);
     expect(afterCompletion.project.workflow).toBe("purchased");
-    expect(afterCompletion.purchases).toHaveLength(1);
+    expect(afterCompletion.products[0]?.status).toBe("selected");
   });
 });
 
-describe("purchases, wishlist and history", () => {
-  it("corrects and voids purchases while retaining the record history", async () => {
-    const owner = await human();
-    const { project, product } = await projectWithProduct(owner.actor);
-    const original = await recordPurchase(owner.actor, {
-      projectId: project.id,
-      productId: product.id,
-      quantity: 1,
-      acquiredOn: "2026-12-20",
-      amount: "100.00",
-      currency: "EUR",
-    });
-
-    const corrected = await correctPurchase(owner.actor, original.id, {
-      quantity: 1,
-      acquiredOn: "2026-12-24",
-      amount: "90.00",
-      currency: "EUR",
-      retailer: "Second shop",
-      reason: "Wrong price entered",
-    });
-    expect(corrected.id).not.toBe(original.id);
-    expect(corrected.supersedesId).toBe(original.id);
-    expect(corrected.amount).toEqual({ amountMinor: 9000, currency: "EUR" });
-
-    const afterCorrection = await getProjectDetail(owner.actor, project.id);
-    expect(afterCorrection.purchases.map((purchase) => purchase.status).sort()).toEqual([
-      "active",
-      "corrected",
-    ]);
-
-    await voidPurchase(owner.actor, corrected.id, "Returned it");
-    const afterVoid = await getProjectDetail(owner.actor, project.id);
-    expect(afterVoid.purchases.find((purchase) => purchase.id === corrected.id)?.status).toBe(
-      "voided",
-    );
-    expect(afterVoid.purchases.find((purchase) => purchase.id === original.id)?.status).toBe(
-      "corrected",
-    );
-  });
-
+describe("wishlist and history", () => {
   it("keeps wishlist membership independent of project status and priority", async () => {
     const owner = await human();
     const { project } = await projectWithProduct(owner.actor);
@@ -408,9 +364,85 @@ describe("images", () => {
     const productImage = await getProductImage(owner.actor, project.id, product.id);
     expect(productImage.contentType).toBe("image/png");
 
+    const second = await uploadImage(
+      owner.actor,
+      new File([bytes], "second.png", { type: "image/png" }),
+    );
+    const added = await addProductImage(owner.actor, project.id, product.id, second.id);
+    let detail = await getProductDetail(owner.actor, project.id, product.id);
+    expect(detail.images.map((row) => row.assetId)).toEqual([image.id, second.id]);
+    expect(detail.product.imageAssetId).toBe(image.id);
+    expect(
+      Buffer.from(
+        (await getProductImageById(owner.actor, project.id, product.id, added.id)).bytes,
+      ).equals(bytes),
+    ).toBe(true);
+
+    await setProductImageCover(owner.actor, project.id, product.id, added.id);
+    detail = await getProductDetail(owner.actor, project.id, product.id);
+    expect(detail.images[0]?.assetId).toBe(second.id);
+    expect(detail.product.imageAssetId).toBe(second.id);
+
+    await moveProductImage(owner.actor, project.id, product.id, added.id, "down");
+    detail = await getProductDetail(owner.actor, project.id, product.id);
+    expect(detail.images[0]?.assetId).toBe(image.id);
+    expect(detail.product.imageAssetId).toBe(image.id);
+
+    await removeProductImage(owner.actor, project.id, product.id, added.id);
+    detail = await getProductDetail(owner.actor, project.id, product.id);
+    expect(detail.images).toHaveLength(1);
+    expect(detail.product.imageAssetId).toBe(image.id);
+    await expect(
+      addProductImage(stranger.actor, project.id, product.id, second.id),
+    ).rejects.toMatchObject({ code: "not_found" });
+
     await expect(
       updateProjectDetails(owner.actor, project.id, { imageAssetId: "missing-image" }),
     ).rejects.toMatchObject({ code: "validation" });
+  });
+
+  it("stores shops with manual prices and sorts priced shops cheapest first", async () => {
+    const owner = await human();
+    const viewer = await human();
+    const { project, product } = await projectWithProduct(owner.actor);
+    await grantProjectAccess(owner.actor, project.id, viewer.user.id, "viewer");
+
+    await addProductShop(owner.actor, project.id, product.id, {
+      name: "Expensive",
+      url: "https://example.com/expensive",
+      price: "120",
+      currency: "EUR",
+    });
+    const cheap = await addProductShop(owner.actor, project.id, product.id, {
+      name: "Cheap",
+      url: "https://example.com/cheap",
+      price: "80",
+      currency: "EUR",
+    });
+    await addProductShop(owner.actor, project.id, product.id, {
+      name: "Unpriced",
+      url: "https://example.com/unpriced",
+    });
+
+    let detail = await getProductDetail(owner.actor, project.id, product.id);
+    expect(detail.shops.map((shop) => shop.name)).toEqual(["Cheap", "Expensive", "Unpriced"]);
+
+    await changeProductShop(owner.actor, project.id, product.id, cheap.id, {
+      price: "150",
+      currency: "EUR",
+    });
+    detail = await getProductDetail(owner.actor, project.id, product.id);
+    expect(detail.shops.map((shop) => shop.name)).toEqual(["Expensive", "Cheap", "Unpriced"]);
+    await expect(
+      addProductShop(viewer.actor, project.id, product.id, {
+        name: "No",
+        url: "https://example.com/no",
+      }),
+    ).rejects.toMatchObject({ code: "forbidden" });
+
+    await removeProductShop(owner.actor, project.id, product.id, cheap.id);
+    detail = await getProductDetail(owner.actor, project.id, product.id);
+    expect(detail.shops.map((shop) => shop.name)).toEqual(["Expensive", "Unpriced"]);
   });
 });
 

@@ -6,10 +6,8 @@ import { env } from "@/platform/env";
 import { actorFromUser } from "@/application/actor";
 import { listWishlist } from "@/application/wishlist";
 import { getSessionUser } from "@/composition/session";
-import { dateInputValue } from "@/shared/datetime";
 import { formatMoney } from "@/shared/money";
 import { CaptureLauncher } from "@/components/CaptureLauncher";
-import { PurchaseForm } from "@/components/PurchaseForm";
 import { PROJECT_ROLE_LABELS, WISHLIST_PREFERENCE_LABELS } from "@/components/labels";
 import styles from "./wishlist.module.css";
 import ui from "@/styles/ui.module.css";
@@ -22,7 +20,6 @@ export default async function WishlistPage() {
   if (!user) redirect("/login");
   const actor = actorFromUser(user);
   const entries = await listWishlist(actor);
-  const today = dateInputValue(new Date(), env.timezone);
 
   return (
     <div className={ui.pageNarrow}>
@@ -76,10 +73,6 @@ export default async function WishlistPage() {
                   ) : (
                     <div className={ui.stack}>
                       {selected.map((product) => {
-                        const bought = entry.purchases.some(
-                          (purchase) =>
-                            purchase.productId === product.id && purchase.status === "active",
-                        );
                         return (
                           <article key={product.id} className={styles.product}>
                             <div className={styles.productTop}>
@@ -99,7 +92,6 @@ export default async function WishlistPage() {
                                     ? `Target ${formatMoney(product.targetPrice)}`
                                     : "No target price"}
                                 </p>
-                                {bought ? <p className={styles.bought}>Bought</p> : null}
                               </div>
                               {product.sourceUrl ? (
                                 <a
@@ -112,19 +104,6 @@ export default async function WishlistPage() {
                                 </a>
                               ) : null}
                             </div>
-                            {entry.permissions["purchase.record"] ? (
-                              <details className={styles.purchaseDetails}>
-                                <summary>Record a purchase</summary>
-                                <PurchaseForm
-                                  projectId={entry.project.id}
-                                  productId={product.id}
-                                  productName={product.name}
-                                  defaultCurrency={env.defaultCurrency}
-                                  defaultDate={today}
-                                  canComplete={entry.permissions["project.workflow"]}
-                                />
-                              </details>
-                            ) : null}
                           </article>
                         );
                       })}

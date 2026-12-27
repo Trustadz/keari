@@ -102,8 +102,6 @@ export function permissionsFor(
     "offer.read": allowed("offer.read"),
     "offer.manage": allowed("offer.manage"),
     "offer.monitor": allowed("offer.monitor"),
-    "purchase.record": allowed("purchase.record"),
-    "purchase.correct": allowed("purchase.correct"),
     "wishlist.manage": allowed("wishlist.manage"),
     "activity.read": allowed("activity.read"),
     "activity.comment": allowed("activity.comment"),

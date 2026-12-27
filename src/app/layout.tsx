@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s · Keari",
   },
   description:
-    "Keari is a self-hosted household purchase manager for capturing, comparing, deciding and recording purchases.",
+    "Keari is a self-hosted household purchase research tool for capturing, comparing and deciding purchases.",
   applicationName: "Keari",
 };
 

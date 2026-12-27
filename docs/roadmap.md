@@ -14,7 +14,7 @@ This is a development sequence for an AI coding agent. Do not implement all area
 - Identity/access, first admin via operator-issued passkey enrollment, authenticated users, scoped role/grant checks, private project sharing, agent identity design; enable basic roles first. PocketID sign-in can be configured when the household provider is available; no email/password login.
 - Activity foundation; projects and products as separate modules; capture title or product URL without network dependency; manual product editing and statuses; project description, archive, budget/notes.
 - Board and globally ordered list; status change independent from rank; accessibility alternatives and persistence.
-- Wishlist and purchase record with authorised partner, optional completion/pause actions as features become available. Comments and optional change reasons. Manual entry works with AI off.
+- Wishlist with authorised partner, product shops and product image gallery, optional completion/pause actions as features become available. Comments and optional change reasons. Manual entry works with AI off.
 - Deploy to disposable Compose and invite owner/partner to try ordinary purchases. This is the first usable internal pilot, not the finished MVP. Iterate UI before extending it.
 
 ## M2 — Research and decision workspace
@@ -64,7 +64,7 @@ These are minimum testable behaviours; fixture values are examples, not current 
 |---|---|---|
 | A01 | Capture a URL while web/AI offline | Project + initial product saved, source link retained, enrichment pending/error actionable. No external call blocks capture. |
 | A02 | Create TV project with no products | Can add requirements/alternatives later; optional fields not mandatory. |
-| A03 | Move project #2 Researching → Decided | Global order unchanged; column sorted by global order; product, qualification, offer, purchase records unchanged. |
+| A03 | Move project #2 Researching → Decided | Global order unchanged; column sorted by global order; product, qualification and offer records unchanged. |
 | A04 | Reprioritise a project | Rank changes atomically, statuses unchanged, unaffected relative order preserved; UI updates on refresh. Access-filtered users cannot see hidden titles/ranks/counts. |
 | A05 | Add three products and a Must 75+ inches, assess 65-inch candidate Not met | Conflict flagged. Unknown/Partial distinct. No implicit disqualification or automated score. User can retain/select with reason optional. |
 | A06 | Change requirement after qualification | Old assessment remains available and stale/reviewable; product facts, status unchanged. Two Shoulds not necessarily equal; comparison emits no numerical ranking. |
@@ -87,7 +87,7 @@ Use Vitest for pure invariants and integration tests against real disposable Pos
 
 ## Feedback measures (lightweight)
 
-Ask owner and partner to use real examples over several weeks. Observe time/steps to capture, whether users return to research, whether comparison saves typing, false alerts and missed offers, proportion of extraction checks requiring manual attention, which statuses are useful, whether purchase registration is understandable. No invasive telemetry or analytics requirement. Adjust based on reported problems and actual data; avoid inventing metrics targets until usage exists.
+Ask owner and partner to use real examples over several weeks. Observe time/steps to capture, whether users return to research, whether comparison saves typing, false alerts and missed offers, proportion of extraction checks requiring manual attention, which statuses are useful, whether project completion and shop links are understandable. No invasive telemetry or analytics requirement. Adjust based on reported problems and actual data; avoid inventing metrics targets until usage exists.
 
 ## Post-M1 household feedback — 26 December 2026
 

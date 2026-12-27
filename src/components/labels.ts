@@ -45,7 +45,6 @@ export type ProjectRole =
   | "contributor"
   | "researcher"
   | "price_monitor"
-  | "purchase_manager"
   | "viewer";
 
 export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
@@ -53,16 +52,7 @@ export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
   contributor: "Contributor",
   researcher: "Researcher",
   price_monitor: "Price Monitor",
-  purchase_manager: "Purchase Manager",
   viewer: "Viewer",
-};
-
-export type PurchaseStatus = "active" | "corrected" | "voided";
-
-export const PURCHASE_STATUS_LABELS: Record<PurchaseStatus, string> = {
-  active: "Active",
-  corrected: "Corrected",
-  voided: "Voided",
 };
 
 export type Moscow = "must" | "should" | "could" | "wont";
@@ -103,8 +93,6 @@ export const PERMISSION_LABELS: Record<string, string> = {
   "offer.read": "Read offers",
   "offer.manage": "Manage offers",
   "offer.monitor": "Monitor offers",
-  "purchase.record": "Record purchases",
-  "purchase.correct": "Correct purchases",
   "wishlist.manage": "Manage wishlist",
   "activity.read": "Read activity",
   "activity.comment": "Comment",

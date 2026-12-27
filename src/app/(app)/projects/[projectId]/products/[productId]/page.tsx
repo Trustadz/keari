@@ -8,24 +8,19 @@ import { actorFromUser } from "@/application/actor";
 import { getProductDetail } from "@/application/products";
 import { getResearchDetail } from "@/application/research";
 import { getSessionUser } from "@/composition/session";
-import { dateInputValue, formatDate } from "@/shared/datetime";
 import { formatMoney, moneyToInput } from "@/shared/money";
-import { projectImageUrl, productImageUrl } from "@/shared/media";
+import { productImageUrl } from "@/shared/media";
 import { isAppError } from "@/shared/errors";
 import { ActivityTabs } from "@/components/ActivityTabs";
 import { InlineText } from "@/components/InlineText";
 import { ProductFormDialog } from "@/components/ProductFormDialog";
+import { ProductImageGallery } from "@/components/ProductImageGallery";
 import { ProductRequirements } from "@/components/ProductRequirements";
 import { ProductSpecifications } from "@/components/ProductSpecifications";
+import { ProductShops } from "@/components/ProductShops";
 import { ProductStatusActions } from "@/components/ProductStatusActions";
-import { PurchaseForm } from "@/components/PurchaseForm";
-import { PurchaseRecordActions } from "@/components/PurchaseRecordActions";
 import { ReviewWorkspace } from "@/components/ReviewWorkspace";
-import {
-  PRODUCT_STATUS_LABELS,
-  PROJECT_ROLE_LABELS,
-  PURCHASE_STATUS_LABELS,
-} from "@/components/labels";
+import { PRODUCT_STATUS_LABELS, PROJECT_ROLE_LABELS } from "@/components/labels";
 import { toActivityViews } from "../../../../activity-view";
 import styles from "@/components/product-page.module.css";
 import ui from "@/styles/ui.module.css";
@@ -53,7 +48,7 @@ export default async function ProductPage({
     throw error;
   }
 
-  const { product, project, permissions, purchases } = detail;
+  const { product, project, permissions, images, shops } = detail;
   const research = permissions["requirement.read"]
     ? await getResearchDetail(actor, projectId)
     : null;
@@ -66,7 +61,6 @@ export default async function ProductPage({
     projectTitles: new Map([[project.id, project.title]]),
     productNames: new Map([[product.id, product.name]]),
   });
-  const today = dateInputValue(new Date(), env.timezone);
   const productFormValues = {
     id: product.id,
     name: product.name,
@@ -84,14 +78,6 @@ export default async function ProductPage({
   const productImage = product.imageAssetId
     ? productImageUrl(project.id, product.id, product.imageAssetId)
     : product.imageUrl;
-  const projectImage = project.imageAssetId
-    ? projectImageUrl(project.id, project.imageAssetId)
-    : null;
-  const heroImage = productImage ?? projectImage;
-  const activePurchases = purchases.filter((purchase) => purchase.status === "active");
-  const lastPurchase = activePurchases.toSorted(
-    (left, right) => new Date(right.acquiredOn).getTime() - new Date(left.acquiredOn).getTime(),
-  )[0];
 
   return (
     <div className={`${ui.page} ${styles.productPage}`}>
@@ -101,14 +87,18 @@ export default async function ProductPage({
 
       <header className={styles.hero}>
         <div className={`${styles.glassPanel} ${styles.gallery}`}>
-          {heroImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={heroImage} alt="" className={styles.heroImage} />
-          ) : (
-            <span className={styles.placeholder} aria-hidden="true">
-              {product.name.slice(0, 1).toUpperCase()}
-            </span>
-          )}
+          <ProductImageGallery
+            projectId={project.id}
+            productId={product.id}
+            productName={product.name}
+            images={images.map((image) => ({
+              id: image.id,
+              assetId: image.assetId,
+              position: image.position,
+            }))}
+            fallbackImageUrl={productImage}
+            canManage={permissions["product.manage"]}
+          />
         </div>
 
         <div className={`${styles.glassPanel} ${styles.heroInfo}`}>
@@ -139,12 +129,6 @@ export default async function ProductPage({
             <span className={styles.price}>
               {product.targetPrice ? formatMoney(product.targetPrice) : "—"}
             </span>
-            {lastPurchase ? (
-              <span className={styles.priceMeta}>
-                Paid {lastPurchase.amount ? formatMoney(lastPurchase.amount) : "not recorded"} ·{" "}
-                {formatDate(lastPurchase.acquiredOn, env.timezone)}
-              </span>
-            ) : null}
           </div>
 
           {product.description ? (
@@ -162,7 +146,7 @@ export default async function ProductPage({
                 rel="noreferrer noopener"
                 className={ui.link}
               >
-                Product link
+                Official product page
               </a>
             ) : null}
           </div>
@@ -237,62 +221,15 @@ export default async function ProductPage({
         <aside className={styles.side}>
           <section className={`${styles.glassPanel} ${styles.section}`}>
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>Purchases</h2>
+              <h2 className={styles.sectionTitle}>Shops</h2>
             </div>
-            {purchases.length === 0 ? (
-              <p className={ui.muted}>No purchases.</p>
-            ) : (
-              <div className={styles.purchaseList}>
-                {purchases.map((purchase) => (
-                  <article key={purchase.id} className={styles.purchase}>
-                    <div className={styles.purchaseTop}>
-                      <div>
-                        <h3 className={styles.purchaseTitle}>
-                          {formatDate(purchase.acquiredOn, env.timezone)} · quantity{" "}
-                          {purchase.quantity}
-                        </h3>
-                        <p className={styles.purchaseMeta}>
-                          {purchase.retailer ? `${purchase.retailer} · ` : ""}
-                          {purchase.amount ? formatMoney(purchase.amount) : "Price not recorded"}
-                        </p>
-                        <span className={`${ui.badge} ${ui.badgeMuted}`}>
-                          {PURCHASE_STATUS_LABELS[purchase.status]}
-                        </span>
-                        {purchase.note ? (
-                          <p className={styles.purchaseMeta}>{purchase.note}</p>
-                        ) : null}
-                      </div>
-                      {purchase.status === "active" && permissions["purchase.correct"] ? (
-                        <PurchaseRecordActions
-                          purchaseId={purchase.id}
-                          quantity={purchase.quantity}
-                          acquiredOn={purchase.acquiredOn}
-                          amount={purchase.amount ? moneyToInput(purchase.amount) : null}
-                          currency={purchase.amount?.currency ?? null}
-                          retailer={purchase.retailer}
-                          note={purchase.note}
-                          defaultCurrency={env.defaultCurrency}
-                          canCorrect
-                        />
-                      ) : null}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-            {permissions["purchase.record"] ? (
-              <details className={styles.disclosure}>
-                <summary>Record purchase</summary>
-                <PurchaseForm
-                  projectId={project.id}
-                  productId={product.id}
-                  productName={product.name}
-                  defaultCurrency={env.defaultCurrency}
-                  defaultDate={today}
-                  canComplete={permissions["project.workflow"]}
-                />
-              </details>
-            ) : null}
+            <ProductShops
+              projectId={project.id}
+              productId={product.id}
+              shops={shops}
+              canManage={permissions["product.manage"]}
+              defaultCurrency={env.defaultCurrency}
+            />
           </section>
 
           <section className={`${styles.glassPanel} ${styles.section}`}>
