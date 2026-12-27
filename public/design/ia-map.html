@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keari — page map</title>
+<style>
+  :root {
+    --ink: #17212b;
+    --muted: #5d6b7a;
+    --line: #cdd8e3;
+    --paper: #f4f7fb;
+    --card: #ffffff;
+    --blue: #1e66d0;
+    --blue-soft: #e8f1ff;
+    --green: #18794e;
+    --green-soft: #e7f7ee;
+    --amber: #9a5b00;
+    --amber-soft: #fff4dd;
+    --red: #b02a37;
+    --red-soft: #fdebed;
+    --violet: #6541b8;
+    --violet-soft: #f0eaff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.35 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { width: min(1500px, 100%); margin: 0 auto; padding: 34px 34px 44px; }
+  h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0 0 26px; font-size: 14px; }
+  .flow { display: grid; grid-template-columns: 360px 42px 520px 42px 1fr; gap: 0; align-items: stretch; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 28px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 2px 9px rgba(23,33,43,.05); }
+  .panel h2 { font-size: 18px; margin: 0 0 12px; }
+  .pill { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--blue-soft); color: var(--blue); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .home-list { display: grid; gap: 10px; }
+  .project-tile { display: grid; grid-template-columns: 1fr; gap: 7px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: #fff; }
+  .cover { height: 62px; background: linear-gradient(135deg, #dbe9ff, #eef3fa); display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 11px; font-weight: 700; }
+  .project-tile .row { display: flex; align-items: center; justify-content: space-between; padding: 0 10px 9px; font-weight: 700; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .tab { padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--muted); background: #fff; }
+  .tab.first { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .column { border: 1px solid var(--line); border-radius: 9px; padding: 7px; background: var(--paper); }
+  .column h3 { margin: 0 0 7px; font-size: 11px; }
+  .card { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 7px; font-size: 11px; margin-bottom: 6px; }
+  .card:last-child { margin-bottom: 0; }
+  .card.rejected { color: var(--muted); text-decoration: line-through; background: #f7f8fa; }
+  .inside { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .mini { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fff; }
+  .mini h3 { margin: 0 0 6px; font-size: 12px; }
+  .mini p { margin: 0; font-size: 11px; color: var(--muted); }
+  .rowline { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 6px 0; font-size: 11px; }
+  .rowline:first-of-type { border-top: 0; }
+  .owner { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 24px; }
+  .owner .panel { min-height: 140px; }
+  .big { font-size: 21px; font-weight: 800; margin: 0 0 6px; }
+  .ask { background: var(--violet-soft); border-color: #d9caf6; }
+  .answer { background: var(--green-soft); border-color: #bfe6d0; }
+  .review { background: var(--amber-soft); border-color: #f1d8a3; }
+  .wish { background: var(--red-soft); border-color: #f1c5cb; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 22px; align-items: center; }
+  .legend span { font-size: 12px; color: var(--muted); }
+  .no { background: #fff; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 16px; margin-top: 22px; display: flex; gap: 20px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+  .no strong { color: var(--ink); }
+  .check { color: var(--green); font-weight: 800; }
+  .cross { color: var(--red); font-weight: 800; }
+  @media (max-width: 1050px) {
+    .flow { grid-template-columns: 1fr; gap: 12px; }
+    .arrow { transform: rotate(90deg); height: 26px; }
+    .owner { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Keari — where things live</h1>
+  <p class="sub">Projects = priority. Project = a decision. Product = one candidate. Requirements &amp; Specs are project sheets; products own the answers.</p>
+
+  <section class="flow">
+    <div class="panel">
+      <h2>Projects <span class="pill">workflow board</span></h2>
+      <p class="muted">Cards move between columns. Order within the board follows priority.</p>
+      <div class="board" style="grid-template-columns: repeat(4, 1fr)">
+        <div class="column"><h3>Inbox</h3><div class="card">Project</div></div>
+        <div class="column"><h3>Researching</h3><div class="card">Project</div></div>
+        <div class="column"><h3>Decided</h3><div class="card">Project</div></div>
+        <div class="column"><h3>Purchased</h3><div class="card">Project</div></div>
+      </div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <div class="panel">
+      <h2>Project</h2>
+      <div class="tab-row">
+        <span class="tab first">Products</span>
+        <span class="tab">Requirements</span>
+        <span class="tab">Compare</span>
+        <span class="tab">Reviews</span>
+        <span class="tab">Attention</span>
+        <span class="tab">Activity</span>
+      </div>
+      <p class="muted">Products is the first tab and spans full width.</p>
+      <div class="board">
+        <div class="column"><h3>Candidate</h3><div class="card">Product</div></div>
+        <div class="column"><h3>Shortlisted</h3><div class="card">Product</div></div>
+        <div class="column"><h3>Selected</h3><div class="card">Product</div></div>
+        <div class="column"><h3>Rejected</h3><div class="card rejected">Product</div></div>
+      </div>
+      <div class="inside">
+        <div class="mini"><h3>Requirements</h3><p>Project sheet — the questions</p></div>
+        <div class="mini"><h3>Specifications</h3><p>Project sheet — the questions</p></div>
+      </div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <div class="panel">
+      <h2>Product</h2>
+      <div class="tab-row">
+        <span class="tab first">Requirements</span>
+        <span class="tab">Specifications</span>
+        <span class="tab">Reviews</span>
+        <span class="tab">Purchases</span>
+        <span class="tab">Activity</span>
+      </div>
+      <p class="muted">Edit and add answers here.</p>
+      <div class="mini" style="margin-bottom:10px">
+        <h3>Requirements</h3>
+        <div class="rowline"><span>MUST · 65-inch</span><span class="check">Met</span></div>
+        <div class="rowline"><span>MUST · OLED</span><span class="check">Met</span></div>
+        <div class="rowline"><span>SHOULD · 4× HDMI 2.1</span><span>Partial</span></div>
+      </div>
+      <div class="mini">
+        <h3>Specifications</h3>
+        <div class="rowline"><span>Screen size</span><span>65 inch</span></div>
+        <div class="rowline"><span>Panel</span><span>OLED</span></div>
+        <div class="rowline"><span>HDMI 2.1 inputs</span><span>4</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="owner">
+    <div class="panel ask">
+      <h2>Project asks</h2>
+      <p class="big">Requirements</p>
+      <p class="big">Specification fields</p>
+      <p class="muted">The sheets live on the project.</p>
+    </div>
+    <div class="panel answer">
+      <h2>Product answers</h2>
+      <p class="big">Qualification status</p>
+      <p class="big">Specification values</p>
+      <p class="muted">Values live on each product.</p>
+    </div>
+    <div class="panel review">
+      <h2>Reviews point at what they discuss</h2>
+      <p class="big">Project and/or multiple products</p>
+      <p class="muted">One review appears on every linked page.</p>
+    </div>
+  </section>
+
+  <section class="owner">
+    <div class="panel wish">
+      <h2>Wishlist</h2>
+      <p class="big">A product tag</p>
+      <p class="muted">Heart on products. Overview of all tagged products. Several per project.</p>
+    </div>
+    <div class="panel">
+      <h2>Compare</h2>
+      <p class="big">Read-only view</p>
+      <p class="muted">Requirements / Specifications side by side. Edit on the product page.</p>
+    </div>
+    <div class="panel">
+      <h2>Product board</h2>
+      <p class="big">First tab, full width</p>
+      <p class="muted">Candidate · Shortlisted · Selected · Rejected.</p>
+    </div>
+  </section>
+
+  <div class="no">
+    <span><strong>Gone:</strong></span>
+    <span class="cross">✕ Research as a top-level concept</span>
+    <span class="cross">✕ Inbox as a top-level page</span>
+    <span class="cross">✕ Shopping list</span>
+    <span class="cross">✕ Project-level Wishlist panel</span>
+    <span>Inbox is a project workflow column. Attention stays inside the project tab.</span>
+  </div>
+</main>
+</body>
+</html>

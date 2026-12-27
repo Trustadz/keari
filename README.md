@@ -284,6 +284,27 @@ There is no MCP tool for accepting/dismissing proposals, editing requirements
 or qualifications, selecting products, changing workflow/priority or managing
 agents. The endpoint is stateless and requires no human session.
 
+## Review seed and page map
+
+The disposable review database can be reseeded with real-source product data:
+
+```text
+TEST_ENVIRONMENT=true SEED_CONFIRM=1 DATABASE_URL=postgres://.../keari_manual \
+UPLOAD_DIR=$PWD/tests/.tmp/uploads npm run db:seed
+```
+
+The seed is idempotent by project title and refuses to run outside
+`TEST_ENVIRONMENT=true`. It adds five projects (TV, espresso machine, robot
+vacuum, chef's knife, interior paint) with 15 real products, 63 sourced
+specification claims, requirements and assessments, 15 reviews, product links
+to real stores and product images. Sources are recorded on each claim and
+review and in `src/entrypoints/cli/seed-data.ts`. Reviewing is done on the
+disposable `keari_manual` database; the main `keari` database is untouched.
+
+The page/ownership map is in `public/design/ia-map.html` (and
+`public/design/ia-map.png`). It is a static self-hosted page; serve it with a
+simple static server if the running app build does not include it.
+
 ## Local development
 
 ```bash

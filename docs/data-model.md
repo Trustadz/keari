@@ -36,7 +36,7 @@ Relationships use IDs and public DTOs across module boundaries. Logical ownershi
 ## Projects
 
 - **Project:** ID, title, optional description, optional uploaded image asset reference, workflow stage, status timestamps, globally sortable rank, optional monetary budget/currency, optional postponement/blocker note, archive marker/time; creator/time. Immutable ID despite title or workflow changes.
-- **Workflow:** initially fixed default stage keys inbox/backlog/researching/decided/ready/purchased. Label flexibility later; do not model product statuses as workflow columns.
+- **Workflow:** fixed stage keys inbox/researching/decided/purchased. Inbox absorbs the old backlog state; Decided absorbs the old ready-to-buy state. Label flexibility later; do not model product statuses as workflow columns.
 - Rank belongs only to projects; board/list same ordered active sequence. New capture appended by default. Archive/finish exclude from active list, preserve rank/history; on reopening, restore position if possible. Reordering an authorised target preserves relative order of unaffected records including hidden ones. Use transaction/conflict strategy and stable ordering, no duplicated rank among active items. No module-level "sync rank" with products.
 - Project has zero or more products. Product creation is in products module; a project update does not cascade domain changes, even when completed. Explicit cross-module actions may offer to pause monitors.
 

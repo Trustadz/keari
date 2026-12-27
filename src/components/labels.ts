@@ -1,26 +1,16 @@
-export type WorkflowStage =
-  | "inbox"
-  | "backlog"
-  | "researching"
-  | "decided"
-  | "ready"
-  | "purchased";
+export type WorkflowStage = "inbox" | "researching" | "decided" | "purchased";
 
 export const WORKFLOW_ORDER: WorkflowStage[] = [
   "inbox",
-  "backlog",
   "researching",
   "decided",
-  "ready",
   "purchased",
 ];
 
 export const WORKFLOW_LABELS: Record<WorkflowStage, string> = {
   inbox: "Inbox",
-  backlog: "Backlog",
   researching: "Researching",
   decided: "Decided",
-  ready: "Ready to buy",
   purchased: "Purchased",
 };
 

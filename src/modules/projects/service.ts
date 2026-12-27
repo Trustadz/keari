@@ -8,10 +8,8 @@ import { project } from "./schema";
 
 export const PROJECT_WORKFLOWS = [
   "inbox",
-  "backlog",
   "researching",
   "decided",
-  "ready",
   "purchased",
 ] as const;
 export type WorkflowStage = (typeof PROJECT_WORKFLOWS)[number];

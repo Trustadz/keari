@@ -50,7 +50,7 @@ V1 assumes a project-scoped product record, not a universal product catalogue. S
 
 - Capture a project by title or a specific product by name or URL; incomplete data is allowed.
 - Present a Kanban board and an ordered list of the same projects.
-- Default workflow: Inbox → Backlog → Researching → Decided → Ready to buy → Purchased. Users can skip or reverse stages. Abandoned projects are archived, not silently deleted.
+- Default workflow: Inbox → Researching → Decided → Purchased. Inbox includes items that are not yet being researched; Decided includes items that are ready to buy. Users can skip or reverse stages. Abandoned projects are archived, not silently deleted.
 - Maintain one global purchase-priority order for active projects in the household. Within active columns, cards are sorted by that same order. Purchased projects remain accessible in the Purchased column/history, outside the active priority list. Moving a card between statuses must not reprioritise it. Reordering is a separate action.
 - A project may hold a budget, and each product may optionally have a target price/currency reflecting when it becomes attractive. A project may also hold notes about blockers (e.g. waiting for funds), and shopping intent. Keep these independent from workflow and monitoring. No bank integrations, financial accounting or automatic spending allocation.
 - Do not require Scrum ceremonies, sprint administration, work estimates or WIP rules.

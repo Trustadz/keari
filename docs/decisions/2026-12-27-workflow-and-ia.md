@@ -1,0 +1,34 @@
+# Workflow stages and page IA — 27 December 2026
+
+Status: accepted, incremental UX work.
+
+## Workflow
+
+- Project stages are now Inbox, Researching, Decided and Purchased.
+- Inbox absorbs Backlog. Decided absorbs Ready to buy. The workflow is still
+  independent of the global project priority and of product selection statuses.
+- Existing `backlog` rows migrate to `inbox`; existing `ready` rows migrate to
+  `decided`. The stage labels are fixed; custom workflow stages are not part of
+  this increment.
+- Inbox is a project-board column (work outside the current research flow), not
+  a top-level inbox, not the M2 research/attention inbox.
+
+## Page IA
+
+- Projects is the workflow board (Inbox, Researching, Decided, Purchased) with
+  visual project cards, ordered by global priority. Inbox/Backlog and
+  Decided/Ready to buy are merged.
+- The project page lands on Products, a full-width status board. Project tabs
+  for Requirements, Compare, Reviews, Attention and Activity remain separate
+  concepts.
+- Wishlist is a product tag with an overview of tagged products. It is not a
+  project-level preference panel or a top-level shopping list.
+- Reviews can point at the project and/or multiple products; a review appears
+  on every linked page. This requires the review-target change in a later
+  increment.
+- Research is not a top-level concept. The project asks (Requirements and
+  specification fields); the product answers (qualification status and values),
+  and the product page is where those answers are edited and added.
+- The app is desktop-first outside Wishlist. Drag gestures are the primary
+  board movement; drag handles and duplicate status dropdowns are not the
+  intended final UX.
