@@ -59,14 +59,13 @@ export function WishlistPanel({
 
   return (
     <section className={ui.panel}>
-      <div className={ui.panelPad}>
-        <div className={ui.panelHeader}>
-          <div>
-            <h2 className={ui.panelTitle}>
-              <Heart size={16} aria-hidden="true" /> Wishlist
-            </h2>
-          </div>
-        </div>
+      <details>
+        <summary className={ui.panelSummary}>
+          <span className={ui.panelTitle}>
+            <Heart size={16} aria-hidden="true" /> Wishlist
+          </span>
+        </summary>
+        <div className={ui.panelPad}>
         {canManage ? (
           <form className={ui.stackTight} onSubmit={(event) => void save(event)}>
             <label className={ui.label} htmlFor="wishlist-preference">
@@ -116,7 +115,8 @@ export function WishlistPanel({
               : "Not on wishlist."}
           </p>
         )}
-      </div>
+        </div>
+      </details>
     </section>
   );
 }

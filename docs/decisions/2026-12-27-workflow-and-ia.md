@@ -77,3 +77,18 @@ Status: accepted, incremental UX work.
   sections. This is styling, not a new information layer.
 - The project-page tab split, product-level Wishlist tag and multi-target review
   linking remain subsequent increments.
+
+## Product and project pages: definitions vs product values
+
+- Product pages do not expose requirement-definition editing. Requirement text,
+  expected value, MoSCoW and the project requirement list are read-only there;
+  the product's own qualification status/note remain editable.
+- Product specifications are read-only as a project/category field list. A
+  product's specification values and units remain inline-editable, and a compact
+  add-specification form can fill or quickly create a field. Sources are not
+  repeated under every specification value on the product page; they remain in
+  the research/compare views.
+- Project-side Stage and Wishlist edit forms are collapsed by default. The
+  project header still shows the stage; the forms open on demand.
+- Vendor buy pages, multiple product images and the simplified Bought flow are
+  separate increments pending data-model decisions.

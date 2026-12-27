@@ -79,7 +79,7 @@ export function ProductSpecifications({
   return (
     <div className={ui.stack}>
       {specs.length === 0 ? <p className={ui.muted}>No specifications.</p> : null}
-      <div className={styles.specGrid}>
+      <dl className={styles.specList}>
         {[...groups.entries()].map(([fieldId, claims]) => {
           const field = fieldById.get(fieldId);
           if (!field) return null;
@@ -88,90 +88,105 @@ export function ProductSpecifications({
           );
           const conflicting = values.size > 1;
           return (
-            <div key={fieldId} className={styles.specGroup}>
-              <h3 className={styles.groupTitle}>{field.label}</h3>
-              {claims.map((claim) => (
-                <SpecificationClaim
-                  key={claim.id}
-                  spec={claim}
-                  field={field}
-                  product={product}
-                  source={claim.sourceId ? (sourceById.get(claim.sourceId) ?? null) : null}
-                  conflicting={conflicting}
-                  canContribute={canContribute}
-                />
-              ))}
+            <div key={fieldId} className={styles.specRow}>
+              <dt className={styles.specField}>{field.label}</dt>
+              <dd className={styles.specClaims}>
+                {claims.map((claim) => (
+                  <SpecificationClaim
+                    key={claim.id}
+                    spec={claim}
+                    field={field}
+                    product={product}
+                    source={claim.sourceId ? (sourceById.get(claim.sourceId) ?? null) : null}
+                    conflicting={conflicting}
+                    canContribute={canContribute}
+                    showFieldLabel={false}
+                    showSource={false}
+                  />
+                ))}
+              </dd>
             </div>
           );
         })}
-      </div>
+      </dl>
       {canContribute ? (
         <details className={styles.disclosure}>
           <summary>Add specification</summary>
           <form className={styles.specForm} onSubmit={(event) => void add(event)}>
-            <div className={ui.field}>
-              <label className={ui.label} htmlFor="product-spec-label">
-                Specification
-              </label>
-              <input
-                id="product-spec-label"
-                className={ui.input}
-                value={label}
-                onChange={(event) => setLabel(event.currentTarget.value)}
-                required
-              />
-            </div>
-            <div className={ui.field}>
-              <label className={ui.label} htmlFor="product-spec-value">
-                Value
-              </label>
-              <input
-                id="product-spec-value"
-                className={ui.input}
-                value={value}
-                onChange={(event) => setValue(event.currentTarget.value)}
-                required
-              />
-            </div>
-            <div className={ui.field}>
-              <label className={ui.label} htmlFor="product-spec-unit">
-                Unit
-              </label>
-              <input
-                id="product-spec-unit"
-                className={ui.input}
-                value={unit}
-                onChange={(event) => setUnit(event.currentTarget.value)}
-              />
-            </div>
-            <div className={ui.field}>
-              <label className={ui.label} htmlFor="product-spec-source-url">
-                Source URL
-              </label>
-              <input
-                id="product-spec-source-url"
-                className={ui.input}
-                type="url"
-                value={sourceUrl}
-                onChange={(event) => setSourceUrl(event.currentTarget.value)}
-              />
-            </div>
-            <div className={ui.field}>
-              <label className={ui.label} htmlFor="product-spec-source-title">
-                Source title
-              </label>
-              <input
-                id="product-spec-source-title"
-                className={ui.input}
-                value={sourceTitle}
-                onChange={(event) => setSourceTitle(event.currentTarget.value)}
-              />
-            </div>
-            <div>
+            <div className={styles.specAddRow}>
+              <div className={ui.field}>
+                <label className={ui.label} htmlFor="product-spec-label">
+                  Specification
+                </label>
+                <input
+                  id="product-spec-label"
+                  className={ui.input}
+                  list="product-spec-field-labels"
+                  value={label}
+                  onChange={(event) => setLabel(event.currentTarget.value)}
+                  required
+                />
+                <datalist id="product-spec-field-labels">
+                  {fields.map((field) => (
+                    <option key={field.id} value={field.label} />
+                  ))}
+                </datalist>
+              </div>
+              <div className={ui.field}>
+                <label className={ui.label} htmlFor="product-spec-value">
+                  Value
+                </label>
+                <input
+                  id="product-spec-value"
+                  className={ui.input}
+                  value={value}
+                  onChange={(event) => setValue(event.currentTarget.value)}
+                  required
+                />
+              </div>
+              <div className={ui.field}>
+                <label className={ui.label} htmlFor="product-spec-unit">
+                  Unit
+                </label>
+                <input
+                  id="product-spec-unit"
+                  className={ui.input}
+                  value={unit}
+                  onChange={(event) => setUnit(event.currentTarget.value)}
+                />
+              </div>
               <button type="submit" className={`${ui.button} ${ui.buttonPrimary}`} disabled={busy}>
-                {busy ? "Adding…" : "Add specification"}
+                {busy ? "Adding…" : "Add"}
               </button>
             </div>
+            <details className={styles.sourceDisclosure}>
+              <summary>Source</summary>
+              <div className={styles.sourceRow}>
+                <div className={ui.field}>
+                  <label className={ui.label} htmlFor="product-spec-source-url">
+                    Source URL
+                  </label>
+                  <input
+                    id="product-spec-source-url"
+                    className={ui.input}
+                    type="url"
+                    value={sourceUrl}
+                    onChange={(event) => setSourceUrl(event.currentTarget.value)}
+                  />
+                </div>
+                <div className={ui.field}>
+                  <label className={ui.label} htmlFor="product-spec-source-title">
+                    Source title
+                  </label>
+                  <input
+                    id="product-spec-source-title"
+                    className={ui.input}
+                    value={sourceTitle}
+                    onChange={(event) => setSourceTitle(event.currentTarget.value)}
+                  />
+                </div>
+              </div>
+            </details>
             {error ? (
               <p className={ui.error} role="alert">
                 {error}

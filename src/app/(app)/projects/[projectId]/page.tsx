@@ -281,7 +281,6 @@ export default async function ProjectPage({
             canReorder={permissions["project.priority"]}
           />
           <WishlistPanel
-            key={wishlist ? `${wishlist.preference}:${wishlist.notes ?? ""}` : "none"}
             projectId={project.id}
             intent={
               wishlist

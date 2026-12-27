@@ -109,14 +109,6 @@ export default async function ProductPage({
               {product.name.slice(0, 1).toUpperCase()}
             </span>
           )}
-          {productImage && projectImage && productImage !== projectImage ? (
-            <div className={styles.thumbs}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={productImage} alt="" className={styles.thumb} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={projectImage} alt="" className={styles.thumb} />
-            </div>
-          ) : null}
         </div>
 
         <div className={`${styles.glassPanel} ${styles.heroInfo}`}>
@@ -205,10 +197,8 @@ export default async function ProductPage({
                   <h2 className={styles.sectionTitle}>Requirements</h2>
                 </div>
                 <ProductRequirements
-                  projectId={project.id}
                   product={product}
                   requirements={research.requirements}
-                  canWrite={permissions["requirement.write"]}
                   canQualify={permissions["qualification.write"]}
                 />
               </section>

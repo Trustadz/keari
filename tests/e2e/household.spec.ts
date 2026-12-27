@@ -188,6 +188,7 @@ test("priority and workflow stay independent, and partner purchases stay explici
   await page.mouse.up();
   await expect(selectedColumn.getByRole("link", { name: productName })).toBeVisible();
 
+  await page.locator("summary", { hasText: "Wishlist" }).click();
   await page.locator("#wishlist-preference").selectOption("exact");
   await page.locator("#wishlist-notes").fill("Please pick the blue one.");
   await page.getByRole("button", { name: "Add to wishlist" }).click();
@@ -212,6 +213,7 @@ test("priority and workflow stay independent, and partner purchases stay explici
 
   await page.goto(projectUrl);
   await expect(page.getByText("249.99").first()).toBeVisible();
+  await page.locator("summary", { hasText: "Stage" }).click();
   await page.getByRole("button", { name: "Mark purchased and complete" }).click();
   await expect(page.getByText("Completed").first()).toBeVisible();
 

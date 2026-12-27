@@ -63,12 +63,9 @@ export function ProjectStagePanel({
 
   return (
     <section className={ui.panel}>
-      <div className={ui.panelPad}>
-        <div className={ui.panelHeader}>
-          <div>
-            <h2 className={ui.panelTitle}>Stage</h2>
-          </div>
-        </div>
+      <details>
+        <summary className={ui.panelSummary}>Stage</summary>
+        <div className={ui.panelPad}>
         {canWorkflow ? (
           <div className={ui.stackTight}>
             <label className={ui.srOnly} htmlFor="project-stage">
@@ -126,7 +123,8 @@ export function ProjectStagePanel({
           <ListOrdered size={15} aria-hidden="true" />
           {canReorder ? "Manage household priority" : "View household priority"}
         </Link>
-      </div>
+        </div>
+      </details>
     </section>
   );
 }

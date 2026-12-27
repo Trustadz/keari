@@ -30,6 +30,8 @@ export function SpecificationClaim({
   source,
   conflicting,
   canContribute,
+  showFieldLabel = true,
+  showSource = true,
 }: {
   spec: ResearchSpecification;
   field: ResearchSpecField;
@@ -37,6 +39,8 @@ export function SpecificationClaim({
   source: ResearchSource | null;
   conflicting: boolean;
   canContribute: boolean;
+  showFieldLabel?: boolean;
+  showSource?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -89,15 +93,17 @@ export function SpecificationClaim({
           </button>
         ) : null}
       </div>
-      <div className={styles.specMeta}>
-        <span className={styles.specFieldLabel}>{field.label}</span>
-        {source ? (
-          <a href={source.url} target="_blank" rel="noreferrer" className={ui.link}>
-            {sourceLabel(source)}
-          </a>
-        ) : null}
-        {conflicting ? <span className={`${ui.badge} ${ui.badgeWarning}`}>Conflict</span> : null}
-      </div>
+      {conflicting || (showFieldLabel && field.label) || (showSource && source) ? (
+        <div className={styles.specMeta}>
+          {showFieldLabel ? <span className={styles.specFieldLabel}>{field.label}</span> : null}
+          {showSource && source ? (
+            <a href={source.url} target="_blank" rel="noreferrer" className={ui.link}>
+              {sourceLabel(source)}
+            </a>
+          ) : null}
+          {conflicting ? <span className={`${ui.badge} ${ui.badgeWarning}`}>Conflict</span> : null}
+        </div>
+      ) : null}
       {spec.note ? <p className={styles.specNote}>{spec.note}</p> : null}
       {error ? (
         <p className={ui.error} role="alert">
