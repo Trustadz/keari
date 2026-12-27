@@ -14,18 +14,20 @@ export const WORKFLOW_LABELS: Record<WorkflowStage, string> = {
   purchased: "Purchased",
 };
 
-export type ProductStatus = "candidate" | "shortlisted" | "selected" | "rejected";
+export type ProductStatus = "candidate" | "research" | "shortlisted" | "selected" | "rejected";
 
 export const PRODUCT_STATUS_ORDER: ProductStatus[] = [
   "candidate",
+  "research",
   "shortlisted",
   "selected",
   "rejected",
 ];
 
 export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
-  candidate: "Candidate",
-  shortlisted: "Shortlisted",
+  candidate: "Inbox / Candidate",
+  research: "Research",
+  shortlisted: "Shortlist",
   selected: "Selected",
   rejected: "Rejected",
 };

@@ -16,7 +16,7 @@ export const product = productsSchema.table(
     imageUrl: text("image_url"),
     imageAssetId: text("image_asset_id"),
     status: text("status", {
-      enum: ["candidate", "shortlisted", "selected", "rejected"],
+      enum: ["candidate", "research", "shortlisted", "selected", "rejected"],
     })
       .notNull()
       .default("candidate"),

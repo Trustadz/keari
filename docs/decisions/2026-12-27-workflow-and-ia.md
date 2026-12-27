@@ -46,3 +46,14 @@ Status: accepted, incremental UX work.
   as tabs within one activity section.
 - The visual styling layer is planned after the page content/IA settles. Glass
   surfaces are an option for the product sheet, not a new information layer.
+
+
+## Product stages
+
+- Product board columns are Inbox/Candidate, Research, Shortlist and
+  Selected/Rejected. Selected and Rejected share the last column, with Rejected
+  beneath Selected. The underlying product statuses remain distinct.
+- When both decision sublists are empty they split the column 50/50; otherwise
+  each sublist keeps at least the height of one product card.
+- Board spacing uses grid/flex gap and an explicit board bottom margin. The board
+  cards remain whole-card drag targets.

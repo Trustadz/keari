@@ -1,4 +1,5 @@
 .productCard {
+  --product-card-min-height: 5.7rem;
   padding: 0;
   overflow: hidden;
   cursor: grab;
@@ -77,4 +78,61 @@
 
 .rejected .productImage {
   filter: grayscale(1);
+}
+
+.boardWrap {
+  margin-bottom: 0.9rem;
+}
+
+.decisionBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 0;
+}
+
+.decisionZone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: var(--product-card-min-height, 5.7rem);
+  border-radius: 0.6rem;
+  padding: 0.35rem;
+}
+
+.decisionZone + .decisionZone {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.6rem;
+}
+
+.bothEmpty .decisionZone {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.zoneOver {
+  outline: 2px solid var(--color-focus-shadow);
+  background: color-mix(in srgb, var(--color-primary-soft) 55%, transparent);
+}
+
+.zoneHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.zoneHeader h3 {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+  text-transform: uppercase;
+}
+
+.zoneBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }

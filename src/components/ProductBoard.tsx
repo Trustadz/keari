@@ -18,7 +18,7 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { apiRequest } from "./api";
-import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_ORDER, type ProductStatus } from "./labels";
+import { PRODUCT_STATUS_ORDER, type ProductStatus } from "./labels";
 import type { ProductBoardItem } from "./project-types";
 import board from "./board.module.css";
 import styles from "./product-board.module.css";
@@ -87,12 +87,14 @@ function ProductCard({
 function ProductColumn({
   projectId,
   status,
+  label,
   products,
   pendingProductId,
   canSelect,
 }: {
   projectId: string;
   status: ProductStatus;
+  label: string;
   products: ProductBoardItem[];
   pendingProductId: string | null;
   canSelect: boolean;
@@ -102,10 +104,10 @@ function ProductColumn({
     <section
       ref={setNodeRef}
       className={isOver ? `${board.column} ${board.columnOver}` : board.column}
-      aria-label={`${PRODUCT_STATUS_LABELS[status]} column`}
+      aria-label={`${label} column`}
     >
       <header className={board.columnHeader}>
-        <h2 className={board.columnTitle}>{PRODUCT_STATUS_LABELS[status]}</h2>
+        <h2 className={board.columnTitle}>{label}</h2>
         <span className={board.columnCount}>{products.length}</span>
       </header>
       <div className={board.columnBody}>
@@ -118,6 +120,67 @@ function ProductColumn({
             canSelect={canSelect}
           />
         ))}
+      </div>
+    </section>
+  );
+}
+
+function DecisionColumn({
+  projectId,
+  selected,
+  rejected,
+  pendingProductId,
+  canSelect,
+}: {
+  projectId: string;
+  selected: ProductBoardItem[];
+  rejected: ProductBoardItem[];
+  pendingProductId: string | null;
+  canSelect: boolean;
+}) {
+  const selectedDrop = useDroppable({ id: "selected" });
+  const rejectedDrop = useDroppable({ id: "rejected" });
+  const bothEmpty = selected.length === 0 && rejected.length === 0;
+
+  function zone(
+    drop: typeof selectedDrop,
+    label: string,
+    items: ProductBoardItem[],
+  ) {
+    return (
+      <section
+        ref={drop.setNodeRef}
+        className={`${styles.decisionZone} ${drop.isOver ? styles.zoneOver : ""}`}
+        aria-label={label}
+      >
+        <div className={styles.zoneHeader}>
+          <h3>{label}</h3>
+          <span className={board.columnCount}>{items.length}</span>
+        </div>
+        <div className={styles.zoneBody}>
+          {items.map((product) => (
+            <ProductCard
+              key={product.id}
+              projectId={projectId}
+              product={product}
+              pending={pendingProductId === product.id}
+              canSelect={canSelect}
+            />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className={board.column} aria-label="Selected / Rejected column">
+      <header className={board.columnHeader}>
+        <h2 className={board.columnTitle}>Selected / Rejected</h2>
+        <span className={board.columnCount}>{selected.length + rejected.length}</span>
+      </header>
+      <div className={bothEmpty ? `${styles.decisionBody} ${styles.bothEmpty}` : styles.decisionBody}>
+        {zone(selectedDrop, "Selected", selected)}
+        {zone(rejectedDrop, "Rejected", rejected)}
       </div>
     </section>
   );
@@ -144,6 +207,11 @@ export function ProductBoard({
     PRODUCT_STATUS_ORDER.map((status) => [status, []]),
   );
   for (const product of products) grouped.get(product.status)?.push(product);
+  const singleColumns = [
+    { status: "candidate" as const, label: "Inbox / Candidate" },
+    { status: "research" as const, label: "Research" },
+    { status: "shortlisted" as const, label: "Shortlist" },
+  ];
 
   async function move(productId: string, status: ProductStatus) {
     const product = products.find((item) => item.id === productId);
@@ -176,7 +244,7 @@ export function ProductBoard({
   const active = activeId ? products.find((product) => product.id === activeId) : null;
 
   return (
-    <>
+    <div className={styles.boardWrap}>
       {error ? (
         <p className={board.error} role="alert">
           {error}
@@ -190,21 +258,29 @@ export function ProductBoard({
         onDragCancel={() => setActiveId(null)}
       >
         <div className={board.board}>
-          {PRODUCT_STATUS_ORDER.map((status) => (
+          {singleColumns.map((column) => (
             <ProductColumn
-              key={status}
+              key={column.status}
               projectId={projectId}
-              status={status}
-              products={grouped.get(status) ?? []}
+              status={column.status}
+              label={column.label}
+              products={grouped.get(column.status) ?? []}
               pendingProductId={pendingProductId}
               canSelect={canSelect}
             />
           ))}
+          <DecisionColumn
+            projectId={projectId}
+            selected={grouped.get("selected") ?? []}
+            rejected={grouped.get("rejected") ?? []}
+            pendingProductId={pendingProductId}
+            canSelect={canSelect}
+          />
         </div>
         <DragOverlay>
           {active ? <div className={board.dragPreview}>{active.name}</div> : null}
         </DragOverlay>
       </DndContext>
-    </>
+    </div>
   );
 }

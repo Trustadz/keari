@@ -396,7 +396,7 @@ export const SEED_PROJECTS: SeedProject[] = [
         description: "Roomba vacuum and retractable mop with a self-emptying dock.",
         sourceUrl: "https://www.coolblue.nl/product/937077/irobot-roomba-combo-j9.html",
         targetAmount: "999",
-        status: "candidate",
+        status: "research",
         specs: [
           { label: "Suction", value: "6000", unit: "Pa", source: rtings("iRobot Roomba Combo j9+ Review", "https://www.rtings.com/vacuum/reviews/irobot/roomba-combo-j9-plus") },
           { label: "Self-empty", value: "Yes", source: rtings("iRobot Roomba Combo j9+ Review", "https://www.rtings.com/vacuum/reviews/irobot/roomba-combo-j9-plus") },
@@ -486,7 +486,7 @@ export const SEED_PROJECTS: SeedProject[] = [
         description: "210 mm VG10 chef's knife with a Japanese-style handle.",
         sourceUrl: "https://www.tojiro-japan.com/",
         targetAmount: "110",
-        status: "candidate",
+        status: "research",
         specs: [
           { label: "Blade length", value: "210", unit: "mm", source: wirecutter("The Best Chef's Knives", "https://www.nytimes.com/wirecutter/reviews/best-chef-knife/") },
           { label: "Steel", value: "VG10", source: wirecutter("The Best Chef's Knives", "https://www.nytimes.com/wirecutter/reviews/best-chef-knife/") },

@@ -26,7 +26,7 @@ Implemented in this repository:
   dependency and no mandatory fields beyond a title or a name/URL.
 - Project board (workflow columns) and one household-wide priority list. Moving a
   card changes only its stage; reordering is a separate action.
-- Project-scoped products with candidate/shortlisted/selected/rejected status,
+- Project-scoped products with Inbox/Candidate, Research, Shortlist, Selected and Rejected status,
   target price, source URL, uploaded image, image URL fallback, and manual editing.
 - Project sharing with scoped roles (owner, contributor, researcher, price
   monitor, purchase manager, viewer), default-deny grants and app roles.

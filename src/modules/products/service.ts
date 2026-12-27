@@ -6,7 +6,13 @@ import type { Money } from "@/shared/money";
 import { moneyFromParts, normalizeCurrency } from "@/shared/money";
 import { product } from "./schema";
 
-export const PRODUCT_STATUSES = ["candidate", "shortlisted", "selected", "rejected"] as const;
+export const PRODUCT_STATUSES = [
+  "candidate",
+  "research",
+  "shortlisted",
+  "selected",
+  "rejected",
+] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
 export interface ProductDto {

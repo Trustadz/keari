@@ -176,7 +176,7 @@ test("priority and workflow stay independent, and partner purchases stay explici
   await page.locator("#capture-source-url").fill("https://example.com/partner-product");
   await page.getByRole("button", { name: "Add product" }).click();
   await page.waitForURL("**/projects/*");
-  const selectedColumn = page.getByRole("region", { name: "Selected column" });
+  const selectedColumn = page.getByRole("region", { name: "Selected", exact: true });
   const productCard = page.getByRole("button", { name: productName });
   const cardBox = await productCard.boundingBox();
   const columnBox = await selectedColumn.boundingBox();

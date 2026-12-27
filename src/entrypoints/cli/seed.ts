@@ -157,6 +157,24 @@ async function refreshSeedImages(actor: ApplicationActor): Promise<void> {
   console.log(`Image refresh complete: ${updated} project(s) updated.`);
 }
 
+async function refreshSeedStatuses(actor: ApplicationActor): Promise<void> {
+  const existing = await listProjects(actor, { scope: "all" });
+  const byTitle = new Map(existing.map((summary) => [summary.project.title, summary.project.id]));
+  let updated = 0;
+  for (const projectData of SEED_PROJECTS) {
+    const projectId = byTitle.get(projectData.title);
+    if (!projectId) continue;
+    const detail = await getProjectDetail(actor, projectId);
+    for (const seedProduct of projectData.products) {
+      const product = detail.products.find((item) => item.name === seedProduct.name);
+      if (!product || product.status === seedProduct.status) continue;
+      await changeProductStatus(actor, projectId, product.id, seedProduct.status);
+      updated += 1;
+    }
+  }
+  console.log(`Status refresh complete: ${updated} product(s) updated.`);
+}
+
 async function main(): Promise<void> {
   if (!env.testEnvironment) {
     throw new Error("Refusing to seed outside the test environment (TEST_ENVIRONMENT=true).");
@@ -170,6 +188,10 @@ async function main(): Promise<void> {
   const admin = actorFromUser(adminUser);
   if (process.argv.includes("--refresh-images")) {
     await refreshSeedImages(admin);
+    return;
+  }
+  if (process.argv.includes("--refresh-statuses")) {
+    await refreshSeedStatuses(admin);
     return;
   }
   const existing = await listProjects(admin, { scope: "all" });

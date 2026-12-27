@@ -57,7 +57,7 @@ V1 assumes a project-scoped product record, not a universal product catalogue. S
 
 ### 4.2 Product research
 
-- Create, edit and retain candidates. Proposed statuses: Candidate, Shortlisted, Selected and Rejected. Selected means intended purchase; recording the purchase is separate. Users may reconsider previously rejected products.
+- Create, edit and retain candidates. Product stages: Inbox/Candidate, Research, Shortlist, Selected and Rejected. Selected and Rejected share a final board column, with Rejected underneath. Selected means intended purchase; recording the purchase is separate. Users may reconsider previously rejected products.
 - Allow product enrichment through an AI research agent: identity, images if available, specifications, reviews, independent evidence and offers. The resulting data must carry source URLs and evidence/date where available. Imported factual claims must not silently overwrite contradictory facts or user corrections.
 - Keep specifications flexible; allow free-form values, with optional units and source references. If the same field appears under different names, allow a user to link them as comparable fields. Initial duplicates are acceptable; don't demand a product-category ontology or manual mapping before comparing.
 - Have a simple project-level MoSCoW list: Must, Should, Could, Won't. Requirements are text with optional expected values, not rules in a formal expression language. Two Shoulds do not imply equal weighting.
