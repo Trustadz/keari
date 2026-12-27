@@ -17,7 +17,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { apiRequest } from "./api";
 import ui from "@/styles/ui.module.css";
 import { PRODUCT_STATUS_LABELS, WORKFLOW_LABELS, WORKFLOW_ORDER, type WorkflowStage } from "./labels";
@@ -31,40 +31,29 @@ function isWorkflow(value: string): value is WorkflowStage {
 function ProjectCard({
   project,
   pending,
-  onMove,
 }: {
   project: ProjectCardData;
   pending: boolean;
-  onMove: (projectId: string, workflow: WorkflowStage) => void;
 }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, isDragging } =
-    useDraggable({
-      id: project.id,
-      disabled: !project.canMoveWorkflow || pending,
-    });
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    id: project.id,
+    disabled: !project.canMoveWorkflow || pending,
+  });
 
   return (
     <article
       ref={setNodeRef}
       className={isDragging ? `${styles.card} ${styles.cardDragging}` : styles.card}
       style={transform ? { transform: CSS.Translate.toString(transform) } : undefined}
+      {...listeners}
+      {...attributes}
     >
       <div className={styles.cardTop}>
         <h3 className={styles.title}>
-          <Link href={`/projects/${project.id}`}>{project.title}</Link>
+          <Link href={`/projects/${project.id}`} draggable={false}>
+            {project.title}
+          </Link>
         </h3>
-        {project.canMoveWorkflow ? (
-          <button
-            type="button"
-            ref={setActivatorNodeRef}
-            className={styles.handle}
-            aria-label={`Drag ${project.title} to another status`}
-            {...listeners}
-            {...attributes}
-          >
-            <GripVertical size={16} aria-hidden="true" />
-          </button>
-        ) : null}
       </div>
 
       <div className={styles.productRow}>
@@ -105,28 +94,6 @@ function ProjectCard({
       ) : null}
 
       {project.blockerNote ? <p className={styles.note}>{project.blockerNote}</p> : null}
-
-      <div className={styles.cardFooter}>
-        <label className={ui.srOnly} htmlFor={`workflow-${project.id}`}>
-          Move {project.title} to status
-        </label>
-        <select
-          id={`workflow-${project.id}`}
-          className={styles.select}
-          value={project.workflow}
-          disabled={!project.canMoveWorkflow || pending}
-          onChange={(event) => {
-            const next = event.currentTarget.value;
-            if (isWorkflow(next)) onMove(project.id, next);
-          }}
-        >
-          {WORKFLOW_ORDER.map((stage) => (
-            <option key={stage} value={stage}>
-              {WORKFLOW_LABELS[stage]}
-            </option>
-          ))}
-        </select>
-      </div>
     </article>
   );
 }
@@ -135,12 +102,10 @@ function Column({
   stage,
   projects,
   pendingProjectId,
-  onMove,
 }: {
   stage: WorkflowStage;
   projects: ProjectCardData[];
   pendingProjectId: string | null;
-  onMove: (projectId: string, workflow: WorkflowStage) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   return (
@@ -160,7 +125,6 @@ function Column({
               key={project.id}
               project={project}
               pending={pendingProjectId === project.id}
-              onMove={onMove}
             />
           ))
         )}
@@ -245,7 +209,6 @@ export function ProjectsBoard({ projects }: { projects: ProjectCardData[] }) {
               stage={stage}
               projects={grouped.get(stage) ?? []}
               pendingProjectId={pendingProjectId}
-              onMove={(projectId, workflow) => void move(projectId, workflow)}
             />
           ))}
         </div>

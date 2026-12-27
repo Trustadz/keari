@@ -32,3 +32,17 @@ Status: accepted, incremental UX work.
 - The app is desktop-first outside Wishlist. Drag gestures are the primary
   board movement; drag handles and duplicate status dropdowns are not the
   intended final UX.
+
+## Product board and product page direction
+
+- The Products section on a project is a full-width candidate status board:
+  Candidate, Shortlisted, Selected, Rejected. Rejected cards are visibly muted and
+  struck through. More product layouts are allowed later; the board is the first.
+- Board cards are dragged whole (Trello-style). No grip handle and no duplicate
+  status dropdown on the board. The priority list keeps its explicit stage
+  control as the non-drag alternative.
+- The product page is moving toward an e-commerce evidence sheet: gallery/image,
+  title, price, specifications and requirements. Comments and History are planned
+  as tabs within one activity section.
+- The visual styling layer is planned after the page content/IA settles. Glass
+  surfaces are an option for the product sheet, not a new information layer.

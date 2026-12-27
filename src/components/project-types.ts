@@ -19,3 +19,14 @@ export interface ProjectCardData {
   canReorder: boolean;
   canArchive: boolean;
 }
+
+
+export interface ProductBoardItem {
+  id: string;
+  name: string;
+  brand: string | null;
+  model: string | null;
+  status: ProductStatus;
+  imageSrc: string | null;
+  targetLabel: string | null;
+}

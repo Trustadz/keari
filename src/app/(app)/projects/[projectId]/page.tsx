@@ -14,18 +14,18 @@ import { isAppError } from "@/shared/errors";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { CommentComposer } from "@/components/CommentComposer";
 import { InlineText } from "@/components/InlineText";
+import { ProductBoard } from "@/components/ProductBoard";
 import { ProductFormDialog } from "@/components/ProductFormDialog";
-import { ProductQuickStatus } from "@/components/ProductQuickStatus";
 import { ProjectHeaderActions } from "@/components/ProjectHeaderActions";
 import { ProjectStagePanel } from "@/components/ProjectStagePanel";
 import { PurchaseRecordActions } from "@/components/PurchaseRecordActions";
 import { WishlistPanel } from "@/components/WishlistPanel";
 import {
-  PRODUCT_STATUS_LABELS,
   PROJECT_ROLE_LABELS,
   PURCHASE_STATUS_LABELS,
   WORKFLOW_LABELS,
 } from "@/components/labels";
+import type { ProductBoardItem } from "@/components/project-types";
 import { toActivityViews } from "../../activity-view";
 import styles from "./project.module.css";
 import ui from "@/styles/ui.module.css";
@@ -59,6 +59,17 @@ export default async function ProjectPage({
     projectTitles: new Map([[project.id, project.title]]),
     productNames,
   });
+  const productBoard: ProductBoardItem[] = products.map((product) => ({
+    id: product.id,
+    name: product.name,
+    brand: product.brand,
+    model: product.model,
+    status: product.status,
+    imageSrc: product.imageAssetId
+      ? productImageUrl(project.id, product.id, product.imageAssetId)
+      : product.imageUrl ?? null,
+    targetLabel: product.targetPrice ? `Target ${formatMoney(product.targetPrice)}` : null,
+  }));
   const editValues = {
     id: project.id,
     title: project.title,
@@ -132,6 +143,32 @@ export default async function ProjectPage({
         </div>
       </header>
 
+      <section className={ui.panel} aria-label="Products">
+        <div className={ui.panelPad}>
+          <div className={ui.panelHeader}>
+            <div>
+              <h2 className={ui.panelTitle}>Products</h2>
+            </div>
+            {permissions["product.manage"] ? (
+              <ProductFormDialog
+                projectId={project.id}
+                defaultCurrency={env.defaultCurrency}
+                triggerLabel="Add product"
+              />
+            ) : null}
+          </div>
+          {products.length === 0 ? (
+            <p className={ui.muted}>No products.</p>
+          ) : (
+            <ProductBoard
+              projectId={project.id}
+              products={productBoard}
+              canSelect={permissions["product.select"]}
+            />
+          )}
+        </div>
+      </section>
+
       <div className={styles.grid}>
         <div className={styles.main}>
           <section className={ui.panel}>
@@ -163,96 +200,6 @@ export default async function ProjectPage({
                   ) : null}
                 </div>
               </div>
-            </div>
-          </section>
-
-          <section className={ui.panel}>
-            <div className={ui.panelPad}>
-              <div className={ui.panelHeader}>
-                <div>
-                  <h2 className={ui.panelTitle}>Products</h2>
-                </div>
-                {permissions["product.manage"] ? (
-                  <ProductFormDialog
-                    projectId={project.id}
-                    defaultCurrency={env.defaultCurrency}
-                    triggerLabel="Add product"
-                  />
-                ) : null}
-              </div>
-              {products.length === 0 ? (
-                <p className={ui.muted}>No products.</p>
-              ) : (
-                <div className={styles.productList}>
-                  {products.map((product) => (
-                    <article key={product.id} className={styles.productCard}>
-                      {product.imageAssetId || product.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={
-                            product.imageAssetId
-                              ? productImageUrl(project.id, product.id, product.imageAssetId) ?? undefined
-                              : product.imageUrl ?? undefined
-                          }
-                          alt=""
-                          className={styles.productImage}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                        />
-                      ) : (
-                        <span className={styles.productPlaceholder} aria-hidden="true">
-                          {product.name.slice(0, 1).toUpperCase()}
-                        </span>
-                      )}
-                      <div className={styles.productBody}>
-                        <h3 className={styles.productName}>
-                          <Link href={`/projects/${project.id}/products/${product.id}`}>
-                            {product.name}
-                          </Link>
-                        </h3>
-                        <div className={styles.productMeta}>
-                          <span className={`${ui.badge} ${ui.badgeMuted}`}>
-                            {PRODUCT_STATUS_LABELS[product.status]}
-                          </span>
-                          {product.targetPrice ? (
-                            <span className={`${ui.badge} ${ui.badgePrimary}`}>
-                              Target {formatMoney(product.targetPrice)}
-                            </span>
-                          ) : null}
-                          {product.brand || product.model ? (
-                            <span className={ui.muted}>
-                              {[product.brand, product.model].filter(Boolean).join(" · ")}
-                            </span>
-                          ) : null}
-                        </div>
-                        {product.description ? (
-                          <p className={styles.productText}>{product.description}</p>
-                        ) : null}
-                        {product.sourceUrl ? (
-                          <p className={styles.productText}>
-                            <a
-                              href={product.sourceUrl}
-                              target="_blank"
-                              rel="noreferrer noopener"
-                              className={ui.link}
-                            >
-                              Product link
-                            </a>
-                          </p>
-                        ) : null}
-                      </div>
-                      <div className={styles.productSide}>
-                        <ProductQuickStatus
-                          projectId={project.id}
-                          productId={product.id}
-                          status={product.status}
-                          canSelect={permissions["product.select"]}
-                        />
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
             </div>
           </section>
 

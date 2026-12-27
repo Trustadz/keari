@@ -176,8 +176,17 @@ test("priority and workflow stay independent, and partner purchases stay explici
   await page.locator("#capture-source-url").fill("https://example.com/partner-product");
   await page.getByRole("button", { name: "Add product" }).click();
   await page.waitForURL("**/projects/*");
-  await page.locator("select[id^='quick-status-']").first().selectOption("selected");
-  await expect(page.locator("select[id^='quick-status-']").first()).toHaveValue("selected");
+  const selectedColumn = page.getByRole("region", { name: "Selected column" });
+  const productCard = page.getByRole("button", { name: productName });
+  const cardBox = await productCard.boundingBox();
+  const columnBox = await selectedColumn.boundingBox();
+  if (!cardBox || !columnBox) throw new Error("Product board geometry missing");
+  await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(cardBox.x + cardBox.width / 2 + 20, cardBox.y + cardBox.height / 2 + 20, { steps: 5 });
+  await page.mouse.move(columnBox.x + columnBox.width / 2, columnBox.y + columnBox.height / 2, { steps: 15 });
+  await page.mouse.up();
+  await expect(selectedColumn.getByRole("link", { name: productName })).toBeVisible();
 
   await page.locator("#wishlist-preference").selectOption("exact");
   await page.locator("#wishlist-notes").fill("Please pick the blue one.");
