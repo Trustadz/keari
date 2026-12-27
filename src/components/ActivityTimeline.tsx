@@ -242,15 +242,17 @@ export function ActivityTimeline({
   currentUserId,
   canComment,
   showProject = false,
+  emptyLabel = "No activity.",
 }: {
   items: ActivityViewItem[];
   timeZone: string;
   currentUserId: string;
   canComment: boolean;
   showProject?: boolean;
+  emptyLabel?: string;
 }) {
   if (items.length === 0) {
-    return <p className={styles.empty}>No activity.</p>;
+    return <p className={styles.empty}>{emptyLabel}</p>;
   }
   return (
     <ol className={styles.timeline}>

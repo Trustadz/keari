@@ -208,7 +208,7 @@ export function ProductBoard({
   );
   for (const product of products) grouped.get(product.status)?.push(product);
   const singleColumns = [
-    { status: "candidate" as const, label: "Inbox / Candidate" },
+    { status: "candidate" as const, label: "Candidate" },
     { status: "research" as const, label: "Research" },
     { status: "shortlisted" as const, label: "Shortlist" },
   ];

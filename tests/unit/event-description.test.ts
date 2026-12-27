@@ -44,7 +44,7 @@ describe("event descriptions", () => {
         newValues: { status: "selected", productName: "TV" },
       }),
     );
-    expect(result.detail).toBe("TV · Inbox / Candidate · Selected");
+    expect(result.detail).toBe("TV · Candidate · Selected");
   });
 
   it("names the person a project was shared with", () => {

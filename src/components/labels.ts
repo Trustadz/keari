@@ -25,7 +25,7 @@ export const PRODUCT_STATUS_ORDER: ProductStatus[] = [
 ];
 
 export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
-  candidate: "Inbox / Candidate",
+  candidate: "Candidate",
   research: "Research",
   shortlisted: "Shortlist",
   selected: "Selected",

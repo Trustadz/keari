@@ -36,7 +36,7 @@ import {
 
 export interface ProductDetail {
   product: ProductDto;
-  project: { id: string; title: string };
+  project: { id: string; title: string; imageAssetId: string | null };
   role: ProjectRole;
   permissions: Record<Permission, boolean>;
   purchases: PurchaseRecordDto[];
@@ -231,7 +231,7 @@ export async function getProductDetail(
   const activity = await listActivityForProduct(db, projectId, productId, 200);
   return {
     product,
-    project: { id: project.id, title: project.title },
+    project: { id: project.id, title: project.title, imageAssetId: project.imageAssetId },
     role,
     permissions: permissionsFor(await getProjectRolePermissions(db, role), actor.scopes),
     purchases,

@@ -11,8 +11,7 @@ import { formatDate } from "@/shared/datetime";
 import { formatMoney, moneyToInput } from "@/shared/money";
 import { productImageUrl, projectImageUrl } from "@/shared/media";
 import { isAppError } from "@/shared/errors";
-import { ActivityTimeline } from "@/components/ActivityTimeline";
-import { CommentComposer } from "@/components/CommentComposer";
+import { ActivityTabs } from "@/components/ActivityTabs";
 import { InlineText } from "@/components/InlineText";
 import { ProductBoard } from "@/components/ProductBoard";
 import { ProductFormDialog } from "@/components/ProductFormDialog";
@@ -262,18 +261,13 @@ export default async function ProjectPage({
                   <h2 className={ui.panelTitle}>Activity</h2>
                 </div>
               </div>
-              <div className={ui.stack}>
-                <CommentComposer
-                  projectId={project.id}
-                  canComment={permissions["activity.comment"]}
-                />
-                <ActivityTimeline
-                  items={activity}
-                  timeZone={env.timezone}
-                  currentUserId={user.id}
-                  canComment={permissions["activity.comment"]}
-                />
-              </div>
+              <ActivityTabs
+                projectId={project.id}
+                items={activity}
+                timeZone={env.timezone}
+                currentUserId={user.id}
+                canComment={permissions["activity.comment"]}
+              />
             </div>
           </section>
         </div>

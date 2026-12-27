@@ -15,8 +15,10 @@ import type {
   ResearchSpecField,
   ResearchSpecification,
 } from "./research-types";
+import { AddRequirementForm } from "./AddRequirementForm";
 import { apiRequest } from "./api";
 import { InlineText } from "./InlineText";
+import { QualificationControl } from "./QualificationControl";
 import { AttentionWorkspace } from "./AttentionWorkspace";
 import { ReviewWorkspace } from "./ReviewWorkspace";
 import { SpecificationWorkspace } from "./SpecificationWorkspace";
@@ -24,185 +26,10 @@ import {
   MOSCOW_LABELS,
   MOSCOW_ORDER,
   PRODUCT_STATUS_LABELS,
-  QUALIFICATION_STATUS_LABELS,
   type Moscow,
-  type QualificationStatus,
 } from "./labels";
 import ui from "@/styles/ui.module.css";
 import styles from "./research.module.css";
-
-function AddRequirementForm({ projectId }: { projectId: string }) {
-  const router = useRouter();
-  const [text, setText] = useState("");
-  const [expectedValue, setExpectedValue] = useState("");
-  const [moscow, setMoscow] = useState<Moscow>("must");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await apiRequest(`/api/v1/projects/${projectId}/requirements`, {
-        method: "POST",
-        body: { text, expectedValue: expectedValue || null, moscow },
-      });
-      setText("");
-      setExpectedValue("");
-      setMoscow("must");
-      router.refresh();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not add the requirement.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form className={styles.addForm} onSubmit={(event) => void submit(event)}>
-      <div className={ui.field}>
-        <label className={ui.label} htmlFor="requirement-text">
-          Requirement
-        </label>
-        <input
-          id="requirement-text"
-          className={ui.input}
-          value={text}
-          onChange={(event) => setText(event.currentTarget.value)}
-          required
-        />
-      </div>
-      <div className={ui.field}>
-        <label className={ui.label} htmlFor="requirement-expected">
-          Expected value
-        </label>
-        <input
-          id="requirement-expected"
-          className={ui.input}
-          value={expectedValue}
-          onChange={(event) => setExpectedValue(event.currentTarget.value)}
-        />
-      </div>
-      <div className={ui.field}>
-        <label className={ui.label} htmlFor="requirement-moscow">
-          MoSCoW
-        </label>
-        <select
-          id="requirement-moscow"
-          className={ui.select}
-          value={moscow}
-          onChange={(event) => setMoscow(event.currentTarget.value as Moscow)}
-        >
-          {MOSCOW_ORDER.map((value) => (
-            <option key={value} value={value}>
-              {MOSCOW_LABELS[value]}
-            </option>
-          ))}
-        </select>
-      </div>
-      <button type="submit" className={`${ui.button} ${ui.buttonPrimary} ${styles.addButton}`} disabled={busy}>
-        {busy ? "Adding…" : "Add requirement"}
-      </button>
-      {error ? (
-        <p className={ui.error} role="alert">
-          {error}
-        </p>
-      ) : null}
-    </form>
-  );
-}
-
-function QualificationCell({
-  requirement,
-  product,
-  qualification,
-  canQualify,
-}: {
-  requirement: ResearchRequirement;
-  product: ResearchProduct;
-  qualification: ResearchRequirement["qualifications"][number] | undefined;
-  canQualify: boolean;
-}) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const endpoint = `/api/v1/requirements/${requirement.id}/qualifications/${product.id}`;
-
-  async function setStatus(next: QualificationStatus | null) {
-    setBusy(true);
-    setError(null);
-    try {
-      await apiRequest(endpoint, {
-        method: "PUT",
-        body: { status: next, note: qualification?.note ?? null },
-      });
-      router.refresh();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save the qualification.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const unresolved =
-    requirement.moscow === "must" &&
-    (!qualification || qualification.status === "partial" || qualification.status === "unknown");
-
-  return (
-    <td className={styles.qualCell}>
-      <label className={ui.srOnly} htmlFor={`qual-${requirement.id}-${product.id}`}>
-        {product.name} assessment for {requirement.text}
-      </label>
-      <select
-        id={`qual-${requirement.id}-${product.id}`}
-        className={`${ui.select} ${ui.selectSmall}`}
-        value={qualification?.status ?? ""}
-        disabled={!canQualify || busy}
-        onChange={(event) =>
-          void setStatus((event.currentTarget.value || null) as QualificationStatus | null)
-        }
-      >
-        <option value="">Not assessed</option>
-        {Object.entries(QUALIFICATION_STATUS_LABELS).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-      {qualification ? (
-        <div className={styles.flags}>
-          {qualification.stale ? <span className={`${ui.badge} ${ui.badgeMuted}`}>Stale</span> : null}
-          {qualification.conflict ? <span className={`${ui.badge} ${ui.badgeDanger}`}>Conflict</span> : null}
-          {unresolved ? <span className={`${ui.badge} ${ui.badgeWarning}`}>Unresolved</span> : null}
-        </div>
-      ) : requirement.moscow === "must" ? (
-        <div className={styles.flags}>
-          <span className={`${ui.badge} ${ui.badgeWarning}`}>Unresolved</span>
-        </div>
-      ) : null}
-      {qualification ? (
-        <InlineText
-          value={qualification.note ?? ""}
-          label={`note for ${product.name}`}
-          endpoint={endpoint}
-          field="note"
-          method="PUT"
-          extraBody={{ status: qualification.status }}
-          editable={canQualify}
-          allowEmpty
-          emptyLabel="—"
-          className={styles.noteText}
-        />
-      ) : null}
-      {error ? (
-        <p className={ui.error} role="alert">
-          {error}
-        </p>
-      ) : null}
-    </td>
-  );
-}
 
 function RequirementRowGroup({
   requirement,
@@ -344,13 +171,14 @@ function RequirementRowGroup({
         ) : null}
       </th>
       {products.map((product) => (
-        <QualificationCell
-          key={product.id}
-          requirement={requirement}
-          product={product}
-          qualification={requirement.qualifications.find((item) => item.productId === product.id)}
-          canQualify={canQualify}
-        />
+        <td key={product.id} className={styles.qualCell}>
+          <QualificationControl
+            requirement={requirement}
+            product={product}
+            qualification={requirement.qualifications.find((item) => item.productId === product.id)}
+            canQualify={canQualify}
+          />
+        </td>
       ))}
     </tr>
   );

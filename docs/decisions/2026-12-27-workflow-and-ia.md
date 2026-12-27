@@ -50,10 +50,30 @@ Status: accepted, incremental UX work.
 
 ## Product stages
 
-- Product board columns are Inbox/Candidate, Research, Shortlist and
+- Product board columns are Candidate, Research, Shortlist and
   Selected/Rejected. Selected and Rejected share the last column, with Rejected
   beneath Selected. The underlying product statuses remain distinct.
 - When both decision sublists are empty they split the column 50/50; otherwise
   each sublist keeps at least the height of one product card.
 - Board spacing uses grid/flex gap and an explicit board bottom margin. The board
   cards remain whole-card drag targets.
+
+## Product page: e-commerce evidence sheet
+
+- The product page uses a two-column product hero: a large product/project image
+  gallery on the left; name, brand/model, status, target price, last purchase
+  price, product link and status actions on the right.
+- Product status uses explicit buttons, not a dropdown.
+- Requirements are listed against this product with MoSCoW and inline
+  qualification controls. Requirements can be edited, added and have their
+  MoSCoW changed from the product page.
+- Specifications are grouped by field with source links, edit/archive controls
+  and an add-specification form.
+- Reviews are listed for the product and project-level reviews, with the
+  existing add-review flow.
+- Purchases and activity are available on the same page. Activity is split into
+  Comments and History tabs.
+- The visual layer uses a glass surface treatment on the product hero and
+  sections. This is styling, not a new information layer.
+- The project-page tab split, product-level Wishlist tag and multi-target review
+  linking remain subsequent increments.

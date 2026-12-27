@@ -64,3 +64,7 @@ The Research page has an Attention tab. Pending proposals are shown as cards wit
 ## Admin role permissions
 
 Settings → Roles lists each fixed project role with permission checkboxes. Saving a non-owner role updates its collection without changing existing grants. The Owner role is read-only.
+
+## Product page
+
+The product is an e-commerce-style evidence sheet: a gallery and key facts, with status actions, target and paid price, requirements, specifications, reviews, purchases and activity. Activity has separate Comments and History tabs. Requirements and specifications can be added or edited from the product page.
