@@ -25,11 +25,7 @@ import {
   type Permission,
   type ProjectRole,
 } from "@/modules/identity/public";
-import {
-  getWishlistIntent,
-  listWishlistIntents,
-  type WishlistIntentDto,
-} from "@/modules/wishlist/public";
+import { listTaggedProjectIds } from "@/modules/wishlist/public";
 import {
   changeWorkflow,
   createProject,
@@ -68,7 +64,7 @@ export interface ProjectSummary {
   role: ProjectRole;
   permissions: Record<Permission, boolean>;
   products: ProductDto[];
-  wishlist: WishlistIntentDto | null;
+  wishlist: boolean;
 }
 
 export interface ProjectDetail extends ProjectSummary {
@@ -104,7 +100,7 @@ function summarizeProject(
   role: ProjectRole,
   rolePermissions: readonly Permission[],
   products: ProductDto[],
-  wishlist: WishlistIntentDto | null,
+  wishlist: boolean,
   scopes?: readonly Permission[],
 ): ProjectSummary {
   return {
@@ -150,9 +146,9 @@ export async function listProjects(
   });
 
   const ids = projectRows.map((row) => row.id);
-  const [products, intents, roleDefinitions] = await Promise.all([
+  const [products, taggedProjectIds, roleDefinitions] = await Promise.all([
     listProductsForProjects(db, ids),
-    listWishlistIntentRows(ids),
+    listTaggedProjectIds(db, ids),
     listProjectRoleDefinitions(db),
   ]);
   const permissionsByRole = new Map(
@@ -164,23 +160,16 @@ export async function listProjects(
     list.push(product);
     productsByProject.set(product.projectId, list);
   }
-  const intentByProject = new Map(intents.map((intent) => [intent.projectId, intent]));
-
   return projectRows.map((row) =>
     summarizeProject(
       row,
       roleByProject.get(row.id) as ProjectRole,
       permissionsByRole.get(roleByProject.get(row.id) as ProjectRole) ?? [],
       productsByProject.get(row.id) ?? [],
-      intentByProject.get(row.id) ?? null,
+      taggedProjectIds.has(row.id),
       actor.scopes,
     ),
   );
-}
-
-async function listWishlistIntentRows(ids: string[]): Promise<WishlistIntentDto[]> {
-  if (ids.length === 0) return [];
-  return listWishlistIntents(db, ids);
 }
 
 export async function getProjectDetail(
@@ -191,7 +180,7 @@ export async function getProjectDetail(
   const project = await getProject(db, projectId);
   if (!project) throw new AppError("not_found", "Project not found");
   const products = await listProductsForProject(db, projectId);
-  const wishlist = await getWishlistIntent(db, projectId);
+  const wishlist = (await listTaggedProjectIds(db, [projectId])).has(projectId);
   const activity = await listActivityForProjects(db, [projectId], 200);
   const permissions = permissionsFor(
     await getProjectRolePermissions(db, role),

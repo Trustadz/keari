@@ -9,7 +9,7 @@ This is a conceptual ownership map and invariant list, not physical SQL DDL. Cre
        ├── Requirement     ├── SpecificationClaim ── Evidence
        │       │            ├── Qualification ─────── Requirement
        │       └────────────┘
-       └── WishlistIntent ─── selected/intended product references
+       └── WishlistProductTag ─── product + project
     Actor ── RoleAssignment (scope) ── Project [subordinate product]
     Comment / AuditEvent ── explicit project or product scope
 
@@ -71,7 +71,7 @@ Evidence/source records may be lightweight per-module child tables or validated 
 
 ## Wishlist
 
-- **WishlistIntent:** project ID, visibility via project role, membership/notes, exact product/alternatives acceptable/still deciding, optional intended product refs validated in same project. View existing records and offer summary; no duplicate product rows. Do not expose unshared records by URL or board search.
+- **WishlistProductTag:** product ID (unique), project ID, tagger and timestamp. One product can be tagged once; membership is independent of status, project workflow and priority. The Wishlist view lists tagged products across visible projects. There is no project-level preference or notes model. Do not expose unshared products by URL or board search.
 - Purchase records are not part of the current data model. Project completion and monitor pausing remain separate explicitly authorised use cases.
 
 ## Activity and automation

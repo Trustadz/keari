@@ -5,7 +5,7 @@ This is a low-fidelity navigation and workflow guide, not a pixel-perfect design
 ## Navigation
 
 - **Projects**: board and priority list are alternate views of the same visible projects; filters, capture action and archive. Use order and status independently.
-- **Wishlist**: compact shared view of visible projects with the intended or preferred product(s), buying preference and shops.
+- **Wishlist**: compact shared view of tagged products across visible projects, grouped by project.
 - **Research inbox**: actionable findings and monitoring issues. May be a filtered feed under Activity initially; one service, not a second project board.
 - **Activity**: recent visible comments/changes/runs, filters; link back to target.
 - **Settings**: personal settings, admin accounts/roles, agent credentials and integrations, price defaults. Only authorised controls shown; server still checks permissions.
@@ -19,7 +19,7 @@ Quick capture needs only a name/title or product URL. Distinguish "I found a pro
 ## Project detail
 
 Header: project title, current workflow stage, global priority affordance, optional budget/blocker; show explicit completed/archived state. Tabs or grouped sections:
-1. Overview: description, current candidates, summary of latest accepted prices/attention, wishlist intent and quick actions.
+1. Overview: description, current candidates, summary of latest accepted prices/attention and quick actions.
 2. Requirements: MoSCoW groups, drag/reorder or accessible move controls, optional expected value, edit/reason field. Requirements are text, not criteria formulas.
 3. Products: candidate list with selection status, conflict/unknown indicator, suggested flag or origin, and relevant current comparable offer. Select products to compare; allow rejected ones.
 4. Compare: toggle Requirements / Specifications. Keep candidate selection across tabs. Rows are requirements or independent spec fields. Requirement cells editable, optional notes, human/AI suggestion distinguished, Must conflict visually clear without only using color. Unknown/partial/stale not green. Specification cells show values/units, source access, unknown and conflicting facts. Link duplicate field labels manually (preserve originals), filter differences/fields when helpful; no score, no auto-sort by best.

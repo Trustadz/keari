@@ -6,6 +6,7 @@ import {
   type ActivityItem,
 } from "@/modules/activity/public";
 import { getAsset } from "@/modules/media/public";
+import { isProductTagged } from "@/modules/wishlist/public";
 import {
   addProductImage as addProductImageModule,
   changeProductStatus as changeProductStatusModule,
@@ -50,6 +51,7 @@ export interface ProductDetail {
   project: { id: string; title: string };
   role: ProjectRole;
   permissions: Record<Permission, boolean>;
+  wishlisted: boolean;
   images: ProductImageDto[];
   shops: ProductShopDto[];
   activity: ActivityItem[];
@@ -258,6 +260,7 @@ export async function getProductDetail(
   if (!product) throw new AppError("not_found", "Product not found");
   const project = await getProject(db, projectId);
   if (!project) throw new AppError("not_found", "Project not found");
+  const wishlisted = await isProductTagged(db, productId);
   const images = await listProductImages(db, productId);
   const shops = await listProductShops(db, productId);
   const activity = await listActivityForProduct(db, projectId, productId, 200);
@@ -266,6 +269,7 @@ export async function getProductDetail(
     project: { id: project.id, title: project.title },
     role,
     permissions: permissionsFor(await getProjectRolePermissions(db, role), actor.scopes),
+    wishlisted,
     images,
     shops,
     activity,

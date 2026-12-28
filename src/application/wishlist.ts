@@ -7,17 +7,16 @@ import {
   type ProjectRole,
 } from "@/modules/identity/public";
 import {
+  getProductInProject,
   listProductsForProjects,
   type ProductDto,
 } from "@/modules/products/public";
-import { getProject, listProjects } from "@/modules/projects/public";
+import { listProjects } from "@/modules/projects/public";
 import {
-  getWishlistIntent,
-  listWishlistIntents,
-  removeWishlistIntent,
-  setWishlistIntent,
-  type WishlistIntentDto,
-  type WishlistPreference,
+  isProductTagged,
+  listProductTags,
+  tagProduct,
+  untagProduct,
 } from "@/modules/wishlist/public";
 import { AppError } from "@/shared/errors";
 import {
@@ -31,7 +30,6 @@ export interface WishlistEntry {
   project: import("@/modules/projects/public").ProjectDto;
   role: ProjectRole;
   permissions: Record<Permission, boolean>;
-  intent: WishlistIntentDto;
   products: ProductDto[];
 }
 
@@ -39,95 +37,70 @@ export async function listWishlist(actor: ApplicationActor): Promise<WishlistEnt
   const grants = await listGrantsForPrincipal(db, actor.id);
   if (grants.length === 0) return [];
   const roleByProject = new Map(grants.map((grant) => [grant.projectId, grant.role]));
-  const intents = await listWishlistIntents(
-    db,
-    grants.map((grant) => grant.projectId),
-  );
-  if (intents.length === 0) return [];
-  const intentByProject = new Map(intents.map((intent) => [intent.projectId, intent]));
-  const projectIds = intents.map((intent) => intent.projectId);
+  const projectIds = grants.map((grant) => grant.projectId);
   const projects = (await listProjects(db, projectIds)).filter((project) => !project.archivedAt);
+  if (projects.length === 0) return [];
   const visibleIds = projects.map((project) => project.id);
-  const [products, roleDefinitions] = await Promise.all([
-    listProductsForProjects(db, visibleIds),
-    listProjectRoleDefinitions(db),
-  ]);
-  const permissionsByRole = new Map(
-    roleDefinitions.map((definition) => [definition.role, definition.permissions]),
+  const products = await listProductsForProjects(db, visibleIds);
+  const tags = await listProductTags(
+    db,
+    products.map((product) => product.id),
   );
+  if (tags.length === 0) return [];
+  const taggedProductIds = new Set(tags.map((tag) => tag.productId));
   const productsByProject = new Map<string, ProductDto[]>();
   for (const product of products) {
+    if (!taggedProductIds.has(product.id)) continue;
     const list = productsByProject.get(product.projectId) ?? [];
     list.push(product);
     productsByProject.set(product.projectId, list);
   }
-  return projects.map((project) => {
-    const intent = intentByProject.get(project.id);
+  const roleDefinitions = await listProjectRoleDefinitions(db);
+  const permissionsByRole = new Map(
+    roleDefinitions.map((definition) => [definition.role, definition.permissions]),
+  );
+  return projects.flatMap((project) => {
+    const tagged = productsByProject.get(project.id);
+    if (!tagged || tagged.length === 0) return [];
     const role = roleByProject.get(project.id) as ProjectRole;
-    if (!intent) throw new AppError("not_found", "Wishlist intent not found");
-    return {
-      project,
-      role,
-      permissions: permissionsFor(permissionsByRole.get(role) ?? [], actor.scopes),
-      intent,
-      products: productsByProject.get(project.id) ?? [],
-    };
+    return [
+      {
+        project,
+        role,
+        permissions: permissionsFor(permissionsByRole.get(role) ?? [], actor.scopes),
+        products: tagged,
+      },
+    ];
   });
 }
 
-export async function setWishlist(
+export async function setProductWishlist(
   actor: ApplicationActor,
   projectId: string,
-  input: { preference: WishlistPreference; notes?: string | null },
-): Promise<WishlistIntentDto> {
+  productId: string,
+  tagged: boolean,
+): Promise<boolean> {
   await requireProjectPermission(db, actor, projectId, "wishlist.manage");
-  const project = await getProject(db, projectId);
-  if (!project) throw new AppError("not_found", "Project not found");
-  const before = await getWishlistIntent(db, projectId);
-  const notes = input.notes?.trim() || null;
-  if (before && before.preference === input.preference && (before.notes ?? null) === notes) {
-    return before;
-  }
-  return db.transaction(async (tx) => {
-    const intent = await setWishlistIntent(tx, {
-      projectId,
-      preference: input.preference,
-      notes,
-      actorId: actor.id,
-    });
-    await recordAuditEvent(tx, {
-      eventType: before ? "project.wishlist_updated" : "project.wishlist_added",
-      scopeType: "project",
-      projectId,
-      targetType: "project",
-      targetId: projectId,
-      actor: actorRef(actor),
-      previousValues: before
-        ? { preference: before.preference, notes: before.notes }
-        : null,
-      newValues: { preference: intent.preference, notes: intent.notes },
-    });
-    return intent;
-  });
-}
-
-export async function removeWishlist(
-  actor: ApplicationActor,
-  projectId: string,
-): Promise<void> {
-  await requireProjectPermission(db, actor, projectId, "wishlist.manage");
-  const before = await getWishlistIntent(db, projectId);
-  if (!before) return;
+  const product = await getProductInProject(db, projectId, productId);
+  if (!product) throw new AppError("not_found", "Product not found");
+  const current = await isProductTagged(db, productId);
+  if (current === tagged) return current;
   await db.transaction(async (tx) => {
-    await removeWishlistIntent(tx, projectId);
+    if (tagged) {
+      await tagProduct(tx, { productId, projectId, addedBy: actor.id });
+    } else {
+      await untagProduct(tx, productId);
+    }
     await recordAuditEvent(tx, {
-      eventType: "project.wishlist_removed",
-      scopeType: "project",
+      eventType: tagged ? "product.wishlisted" : "product.unwishlisted",
+      scopeType: "product",
       projectId,
-      targetType: "project",
-      targetId: projectId,
+      productId,
+      targetType: "product",
+      targetId: productId,
       actor: actorRef(actor),
-      previousValues: { preference: before.preference, notes: before.notes },
+      newValues: { productName: product.name },
     });
   });
+  return tagged;
 }

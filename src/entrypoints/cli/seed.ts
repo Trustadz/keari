@@ -32,6 +32,7 @@ import {
   setQualification,
 } from "@/application/research";
 import { uploadImage } from "@/application/media";
+import { setProductWishlist } from "@/application/wishlist";
 import {
   SEED_PROJECTS,
   type SeedProduct,
@@ -140,6 +141,9 @@ async function seedProduct(
   if (data.status !== "candidate") {
     await changeProductStatus(actor, projectId, product.id, data.status);
   }
+  if (data.wishlist) {
+    await setProductWishlist(actor, projectId, product.id, true);
+  }
 }
 
 async function refreshSeedImages(actor: ApplicationActor): Promise<void> {
@@ -232,6 +236,29 @@ async function refreshSeedShops(actor: ApplicationActor): Promise<void> {
   console.log(`Shop refresh complete: ${updated} item(s) updated.`);
 }
 
+
+async function refreshSeedWishlist(actor: ApplicationActor): Promise<void> {
+  const existing = await listProjects(actor, { scope: "all" });
+  const byTitle = new Map(existing.map((summary) => [summary.project.title, summary.project.id]));
+  let updated = 0;
+  for (const projectData of SEED_PROJECTS) {
+    const projectId = byTitle.get(projectData.title);
+    if (!projectId) continue;
+    const detail = await getProjectDetail(actor, projectId);
+    for (const seedProduct of projectData.products) {
+      if (!seedProduct.wishlist) continue;
+      const product = detail.products.find((item) => item.name === seedProduct.name);
+      if (!product) continue;
+      const productDetail = await getProductDetail(actor, projectId, product.id);
+      if (!productDetail.wishlisted) {
+        await setProductWishlist(actor, projectId, product.id, true);
+        updated += 1;
+      }
+    }
+  }
+  console.log(`Wishlist refresh complete: ${updated} product(s) updated.`);
+}
+
 async function main(): Promise<void> {
   if (!env.testEnvironment) {
     throw new Error("Refusing to seed outside the test environment (TEST_ENVIRONMENT=true).");
@@ -253,6 +280,10 @@ async function main(): Promise<void> {
   }
   if (process.argv.includes("--refresh-shops")) {
     await refreshSeedShops(admin);
+    return;
+  }
+  if (process.argv.includes("--refresh-wishlist")) {
+    await refreshSeedWishlist(admin);
     return;
   }
   const existing = await listProjects(admin, { scope: "all" });

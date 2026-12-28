@@ -1,9 +1,8 @@
 export {
-  WISHLIST_PREFERENCES,
-  getWishlistIntent,
-  listWishlistIntents,
-  removeWishlistIntent,
-  setWishlistIntent,
-  type WishlistIntentDto,
-  type WishlistPreference,
+  isProductTagged,
+  listProductTags,
+  listTaggedProjectIds,
+  tagProduct,
+  untagProduct,
+  type WishlistProductTagDto,
 } from "./service";

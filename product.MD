@@ -77,7 +77,7 @@ V1 assumes a project-scoped product record, not a universal product catalogue. S
 
 ### 4.4 Wishlist and project outcome
 
-- Wishlist is a filtered/shared presentation of projects and intended/preferred products, not a duplicate product database. Membership is independent of status, rank and monitoring. Support exact product / alternatives acceptable / still deciding, with optional notes.
+- Wishlist is a tag on a product and a shared view of tagged products across visible projects, not a duplicate product database. Membership is independent of status, project workflow, rank and monitoring. Wishlist is not a project-level preference or notes model.
 - All access requires login, including direct routes, images/files and APIs carrying private data. V1 is a household, not a public wishlist service. Partners can see shared projects.
 - Recording a purchase is not part of the MVP. "Purchased" is a project workflow outcome. Completing a project is an explicit action and never follows from selecting or buying a candidate.
 - Marking one product as selected or marking the project purchased must not automatically complete a project that may contain several intended products.

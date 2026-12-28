@@ -36,7 +36,7 @@ The web application and worker are deployment entry points to the same applicati
 | products | Project-scoped candidates, product identity/variants, selection status, specification claims/sources, field-equivalence mapping, product shops and images | Project workflow or rank, qualification, live offer monitoring |
 | research | Project requirements, human qualification, agent proposals, reviews and research findings/evidence | Product selection, automated scoring, project completion |
 | offers | Retailers/listings, offer identity, extraction configuration and versions, observations, acceptance/verification states, monitoring policy | Product facts outside offer identity, priority, project outcome |
-| wishlist | Project wishlist intent and notes | Product identity/selection, project workflow, extractor internals |
+| wishlist | Product wishlist tags and their project/actor metadata | Product identity/selection, project workflow, extractor internals |
 | activity | Comments/revisions, immutable audit events, grouped presentation and read history | Domain rules or authorization grants |
 | media | Uploaded image assets and their files, content type, size and uploader | Project/product ownership, selection, purchase decisions |
 | automation | Job scheduling, run state, retries, dedupe, outbound adapter orchestration metadata | Writing domain tables or deciding whether a price is accepted |

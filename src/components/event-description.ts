@@ -3,13 +3,11 @@ import {
   PRODUCT_STATUS_LABELS,
   PROJECT_ROLE_LABELS,
   QUALIFICATION_STATUS_LABELS,
-  WISHLIST_PREFERENCE_LABELS,
   WORKFLOW_LABELS,
   type Moscow,
   type ProductStatus,
   type ProjectRole,
   type QualificationStatus,
-  type WishlistPreference,
   type WorkflowStage,
 } from "./labels";
 import type { ActivityEventView } from "./activity-types";
@@ -52,12 +50,6 @@ function qualificationStatus(value: unknown): string | null {
     : null;
 }
 
-function preference(value: unknown): string | null {
-  return typeof value === "string" && value in WISHLIST_PREFERENCE_LABELS
-    ? WISHLIST_PREFERENCE_LABELS[value as WishlistPreference]
-    : null;
-}
-
 export function describeEvent(event: ActivityEventView): { title: string; detail: string | null } {
   const previous = record(event.previousValues);
   const next = record(event.newValues);
@@ -90,18 +82,6 @@ export function describeEvent(event: ActivityEventView): { title: string; detail
       return { title: "Archived the project", detail: null };
     case "project.unarchived":
       return { title: "Restored the project", detail: null };
-    case "project.wishlist_added":
-      return { title: "Added the project to the wishlist", detail: preference(next.preference) };
-    case "project.wishlist_updated":
-      return {
-        title: "Changed the wishlist preference",
-        detail:
-          preference(previous.preference) && preference(next.preference)
-            ? `${preference(previous.preference)} → ${preference(next.preference)}`
-            : preference(next.preference),
-      };
-    case "project.wishlist_removed":
-      return { title: "Removed the project from the wishlist", detail: null };
     case "access.granted":
       return {
         title: targetName ? `Shared the project with ${targetName}` : "Shared the project",
@@ -163,6 +143,10 @@ export function describeEvent(event: ActivityEventView): { title: string; detail
       return { title: "Changed the product cover image", detail: null };
     case "product.image_reordered":
       return { title: "Reordered product images", detail: null };
+    case "product.wishlisted":
+      return { title: "Added a product to the wishlist", detail: productName };
+    case "product.unwishlisted":
+      return { title: "Removed a product from the wishlist", detail: productName };
     case "product.shop_added":
       return { title: "Added a shop", detail: text(next.shopName) };
     case "product.shop_updated":

@@ -19,6 +19,7 @@ import { ProductRequirements } from "@/components/ProductRequirements";
 import { ProductSpecifications } from "@/components/ProductSpecifications";
 import { ProductShops } from "@/components/ProductShops";
 import { ProductStatusActions } from "@/components/ProductStatusActions";
+import { WishlistToggle } from "@/components/WishlistToggle";
 import { ReviewWorkspace } from "@/components/ReviewWorkspace";
 import { PRODUCT_STATUS_LABELS, PROJECT_ROLE_LABELS } from "@/components/labels";
 import { toActivityViews } from "../../../../activity-view";
@@ -48,7 +49,7 @@ export default async function ProductPage({
     throw error;
   }
 
-  const { product, project, permissions, images, shops } = detail;
+  const { product, project, permissions, images, shops, wishlisted } = detail;
   const research = permissions["requirement.read"]
     ? await getResearchDetail(actor, projectId)
     : null;
@@ -160,6 +161,12 @@ export default async function ProductPage({
           />
 
           <div className={styles.heroActions}>
+            <WishlistToggle
+              projectId={project.id}
+              productId={product.id}
+              tagged={wishlisted}
+              canManage={permissions["wishlist.manage"]}
+            />
             {permissions["product.manage"] ? (
               <ProductFormDialog
                 key={product.updatedAt.toISOString()}

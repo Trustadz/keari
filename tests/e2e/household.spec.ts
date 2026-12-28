@@ -187,13 +187,12 @@ test("priority and workflow stay independent, and partner access stays explicit"
   await page.mouse.move(columnBox.x + columnBox.width / 2, columnBox.y + columnBox.height / 2, { steps: 15 });
   await page.mouse.up();
   await expect(selectedColumn.getByRole("link", { name: productName })).toBeVisible();
-
-  await page.locator("summary", { hasText: "Wishlist" }).click();
-  await page.locator("#wishlist-preference").selectOption("exact");
-  await page.locator("#wishlist-notes").fill("Please pick the blue one.");
-  await page.getByRole("button", { name: "Add to wishlist" }).click();
-  await expect(page.getByRole("button", { name: "Save wishlist intent" })).toBeVisible();
   const projectUrl = page.url();
+  await selectedColumn.getByRole("link", { name: productName }).click();
+  await page.waitForURL("**/products/*");
+  await page.getByRole("button", { name: "Add to wishlist" }).click();
+  await expect(page.getByRole("button", { name: "Remove from wishlist" })).toBeVisible();
+  await page.goBack();
 
   await page.getByRole("button", { name: "Share", exact: true }).click();
   await page.locator("#share-user").selectOption({ label: `${partner.name} (${partner.email})` });

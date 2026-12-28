@@ -41,11 +41,7 @@ import {
   removeProductShop,
   setProductImageCover,
 } from "@/application/products";
-import {
-  listWishlist,
-  removeWishlist,
-  setWishlist,
-} from "@/application/wishlist";
+import { listWishlist, setProductWishlist } from "@/application/wishlist";
 import { authenticateAgentToken, findValidEnrollmentToken } from "@/modules/identity/public";
 import { createAgent, listAgents, revokeAgentToken } from "@/application/agents";
 import { listRoles, updateRolePermissions } from "@/application/roles";
@@ -223,24 +219,21 @@ describe("workflow, priority and product decisions stay independent", () => {
 });
 
 describe("wishlist and history", () => {
-  it("keeps wishlist membership independent of project status and priority", async () => {
+  it("tags products independently of project status and priority", async () => {
     const owner = await human();
-    const { project } = await projectWithProduct(owner.actor);
+    const { project, product } = await projectWithProduct(owner.actor);
 
-    await setWishlist(owner.actor, project.id, {
-      preference: "exact",
-      notes: "The blue one",
-    });
+    await setProductWishlist(owner.actor, project.id, product.id, true);
     await changeProjectWorkflow(owner.actor, project.id, "decided");
     await completeProject(owner.actor, project.id);
 
     const entry = (await listWishlist(owner.actor)).find(
       (item) => item.project.id === project.id,
     );
-    expect(entry?.intent.preference).toBe("exact");
+    expect(entry?.products.map((item) => item.id)).toEqual([product.id]);
     expect(entry?.project.workflow).toBe("purchased");
 
-    await removeWishlist(owner.actor, project.id);
+    await setProductWishlist(owner.actor, project.id, product.id, false);
     expect(await listWishlist(owner.actor)).toHaveLength(0);
   });
 });

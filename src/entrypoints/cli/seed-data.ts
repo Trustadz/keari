@@ -32,6 +32,7 @@ export interface SeedProduct {
   sourceUrl: string;
   imageUrl?: string;
   shops?: Array<{ name: string; url: string; price?: string }>;
+  wishlist?: boolean;
   targetAmount: string;
   status: ProductStatus;
   specs: SeedSpec[];
@@ -124,6 +125,7 @@ export const SEED_PROJECTS: SeedProject[] = [
           "https://www.lg.com/content/dam/channel/wcms/uk/2024-promotions/euro-screenfills/oled/c46/65/original/OLED65C44LA_450x450_01.jpg",
         targetAmount: "1499",
         status: "selected",
+        wishlist: true,
         specs: [
           { label: "Screen size", value: "65", unit: "inch", source: rtings("LG C4 OLED Review", "https://www.rtings.com/tv/reviews/lg/c4-oled") },
           { label: "Panel", value: "OLED", source: rtings("LG C4 OLED Review", "https://www.rtings.com/tv/reviews/lg/c4-oled") },

@@ -32,14 +32,6 @@ export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
   rejected: "Rejected",
 };
 
-export type WishlistPreference = "exact" | "alternatives" | "still_deciding";
-
-export const WISHLIST_PREFERENCE_LABELS: Record<WishlistPreference, string> = {
-  exact: "Exact product",
-  alternatives: "Alternatives acceptable",
-  still_deciding: "Still deciding",
-};
-
 export type ProjectRole =
   | "owner"
   | "contributor"

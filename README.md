@@ -33,8 +33,8 @@ Implemented in this repository:
 - Passkey account bootstrap and sign-in, PocketID/OIDC sign-in when configured,
   no email/password login, no email sending. Operator-issued single-use
   enrollment links and CLI recovery commands.
-- Wishlist as a view of selected products and an explicit "mark purchased and
-  complete" project action.
+- Wishlist as a product tag, with an overview of tagged products and an explicit
+  "mark purchased and complete" project action.
 - Markdown comments with edits and revision history, durable activity events,
   actor/initiator/time/reason provenance, and an activity feed.
 - Project cover upload and a product image gallery with cover selection,

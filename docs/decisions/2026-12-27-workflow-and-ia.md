@@ -76,8 +76,8 @@ Status: accepted, incremental UX work.
   page has no purchase section.
 - The visual layer uses a glass surface treatment on the product hero and
   sections. This is styling, not a new information layer.
-- The project-page tab split, product-level Wishlist tag and multi-target review
-  linking remain subsequent increments.
+- The project-page tab split and multi-target review linking remain subsequent
+  increments. Product-level Wishlist tags are implemented separately.
 
 ## Product and project pages: definitions vs product values
 

@@ -8,7 +8,12 @@ import { listWishlist } from "@/application/wishlist";
 import { getSessionUser } from "@/composition/session";
 import { formatMoney } from "@/shared/money";
 import { CaptureLauncher } from "@/components/CaptureLauncher";
-import { PROJECT_ROLE_LABELS, WISHLIST_PREFERENCE_LABELS } from "@/components/labels";
+import { WishlistToggle } from "@/components/WishlistToggle";
+import {
+  PRODUCT_STATUS_LABELS,
+  PROJECT_ROLE_LABELS,
+  WORKFLOW_LABELS,
+} from "@/components/labels";
 import styles from "./wishlist.module.css";
 import ui from "@/styles/ui.module.css";
 
@@ -41,78 +46,79 @@ export default async function WishlistPage() {
         </div>
       ) : (
         <div className={styles.entries}>
-          {entries.map((entry) => {
-            const selected = entry.products.filter((product) => product.status === "selected");
-            return (
-              <section key={entry.project.id} className={`${ui.panel} ${styles.entry}`}>
-                <div className={ui.panelPad}>
-                  <div className={styles.entryHeader}>
-                    <div>
-                      <h2 className={styles.entryTitle}>
-                        <Link href={`/projects/${entry.project.id}`}>{entry.project.title}</Link>
-                      </h2>
-                      <div className={styles.pref}>
-                        <span className={`${ui.badge} ${ui.badgePrimary}`}>
-                          {WISHLIST_PREFERENCE_LABELS[entry.intent.preference]}
-                        </span>
-                        <span className={`${ui.badge} ${ui.badgeMuted}`}>
-                          {PROJECT_ROLE_LABELS[entry.role]}
-                        </span>
-                        {entry.project.workflow === "purchased" ? (
-                          <span className={`${ui.badge} ${ui.badgeSuccess}`}>Purchased</span>
-                        ) : null}
-                      </div>
+          {entries.map((entry) => (
+            <section key={entry.project.id} className={`${ui.panel} ${styles.entry}`}>
+              <div className={ui.panelPad}>
+                <div className={styles.entryHeader}>
+                  <div>
+                    <h2 className={styles.entryTitle}>
+                      <Link href={`/projects/${entry.project.id}`}>{entry.project.title}</Link>
+                    </h2>
+                    <div className={styles.pref}>
+                      <span className={`${ui.badge} ${ui.badgePrimary}`}>
+                        {WORKFLOW_LABELS[entry.project.workflow]}
+                      </span>
+                      <span className={`${ui.badge} ${ui.badgeMuted}`}>
+                        {PROJECT_ROLE_LABELS[entry.role]}
+                      </span>
+                      {entry.project.workflow === "purchased" ? (
+                        <span className={`${ui.badge} ${ui.badgeSuccess}`}>Completed</span>
+                      ) : null}
                     </div>
-                    <Link href={`/projects/${entry.project.id}`} className={ui.link}>
-                      Open project
-                    </Link>
                   </div>
-                  {entry.intent.notes ? <p className={styles.note}>{entry.intent.notes}</p> : null}
-                  {selected.length === 0 ? (
-                    <p className={styles.empty}>No product selected.</p>
-                  ) : (
-                    <div className={ui.stack}>
-                      {selected.map((product) => {
-                        return (
-                          <article key={product.id} className={styles.product}>
-                            <div className={styles.productTop}>
-                              <div>
-                                <h3 className={styles.productName}>
-                                  <Link
-                                    href={`/projects/${entry.project.id}/products/${product.id}`}
-                                  >
-                                    {product.name}
-                                  </Link>
-                                </h3>
-                                <p className={styles.productMeta}>
-                                  {product.brand || product.model
-                                    ? `${[product.brand, product.model].filter(Boolean).join(" · ")} · `
-                                    : ""}
-                                  {product.targetPrice
-                                    ? `Target ${formatMoney(product.targetPrice)}`
-                                    : "No target price"}
-                                </p>
-                              </div>
-                              {product.sourceUrl ? (
-                                <a
-                                  href={product.sourceUrl}
-                                  target="_blank"
-                                  rel="noreferrer noopener"
-                                  className={ui.link}
-                                >
-                                  Product link
-                                </a>
-                              ) : null}
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  )}
+                  <Link href={`/projects/${entry.project.id}`} className={ui.link}>
+                    Open project
+                  </Link>
                 </div>
-              </section>
-            );
-          })}
+                <div className={ui.stack}>
+                  {entry.products.map((product) => (
+                    <article key={product.id} className={styles.product}>
+                      <div className={styles.productTop}>
+                        <div>
+                          <h3 className={styles.productName}>
+                            <Link
+                              href={`/projects/${entry.project.id}/products/${product.id}`}
+                            >
+                              {product.name}
+                            </Link>
+                          </h3>
+                          <p className={styles.productMeta}>
+                            {product.brand || product.model
+                              ? `${[product.brand, product.model].filter(Boolean).join(" · ")} · `
+                              : ""}
+                            {product.targetPrice
+                              ? `Target ${formatMoney(product.targetPrice)}`
+                              : "No target price"}
+                          </p>
+                          <span className={`${ui.badge} ${ui.badgeMuted}`}>
+                            {PRODUCT_STATUS_LABELS[product.status]}
+                          </span>
+                        </div>
+                        <div className={styles.productActions}>
+                          {product.sourceUrl ? (
+                            <a
+                              href={product.sourceUrl}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                              className={ui.link}
+                            >
+                              Official product page
+                            </a>
+                          ) : null}
+                          <WishlistToggle
+                            projectId={entry.project.id}
+                            productId={product.id}
+                            tagged
+                            canManage={entry.permissions["wishlist.manage"]}
+                          />
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ))}
         </div>
       )}
     </div>

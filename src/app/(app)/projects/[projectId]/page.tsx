@@ -16,7 +16,6 @@ import { ProductBoard } from "@/components/ProductBoard";
 import { ProductFormDialog } from "@/components/ProductFormDialog";
 import { ProjectHeaderActions } from "@/components/ProjectHeaderActions";
 import { ProjectStagePanel } from "@/components/ProjectStagePanel";
-import { WishlistPanel } from "@/components/WishlistPanel";
 import { PROJECT_ROLE_LABELS, WORKFLOW_LABELS } from "@/components/labels";
 import type { ProductBoardItem } from "@/components/project-types";
 import { toActivityViews } from "../../activity-view";
@@ -46,7 +45,7 @@ export default async function ProjectPage({
     throw error;
   }
 
-  const { project, products, permissions, wishlist } = detail;
+  const { project, products, permissions } = detail;
   const productNames = new Map(products.map((product) => [product.id, product.name]));
   const activity = toActivityViews(detail.activity, {
     projectTitles: new Map([[project.id, project.title]]),
@@ -221,15 +220,6 @@ export default async function ProjectPage({
             workflow={project.workflow}
             canWorkflow={permissions["project.workflow"]}
             canReorder={permissions["project.priority"]}
-          />
-          <WishlistPanel
-            projectId={project.id}
-            intent={
-              wishlist
-                ? { preference: wishlist.preference, notes: wishlist.notes }
-                : null
-            }
-            canManage={permissions["wishlist.manage"]}
           />
         </aside>
       </div>

@@ -127,6 +127,13 @@
       "when": 1798125435397,
       "tag": "0017_product_shops_and_images",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798125435398,
+      "tag": "0018_product_wishlist_tags",
+      "breakpoints": true
     }
   ]
 }

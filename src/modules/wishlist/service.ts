@@ -1,109 +1,87 @@
 import { randomUUID } from "node:crypto";
-import { asc, eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { type DatabaseExecutor } from "@/platform/db";
-import { AppError } from "@/shared/errors";
-import { wishlistIntent } from "./schema";
+import { productTag } from "./schema";
 
-export const WISHLIST_PREFERENCES = ["exact", "alternatives", "still_deciding"] as const;
-export type WishlistPreference = (typeof WISHLIST_PREFERENCES)[number];
-
-export interface WishlistIntentDto {
+export interface WishlistProductTagDto {
   id: string;
+  productId: string;
   projectId: string;
-  preference: WishlistPreference;
-  notes: string | null;
-  createdBy: string;
-  updatedBy: string;
+  addedBy: string;
   createdAt: Date;
-  updatedAt: Date;
 }
 
-function toWishlistDto(row: typeof wishlistIntent.$inferSelect): WishlistIntentDto {
+function toTagDto(row: typeof productTag.$inferSelect): WishlistProductTagDto {
   return {
     id: row.id,
+    productId: row.productId,
     projectId: row.projectId,
-    preference: row.preference,
-    notes: row.notes,
-    createdBy: row.createdBy,
-    updatedBy: row.updatedBy,
+    addedBy: row.addedBy,
     createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
   };
 }
 
-function normalizeNotes(value: string | null | undefined, field: string, max = 4000): string | null {
-  if (value === undefined || value === null) return null;
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  if (trimmed.length > max) throw new AppError("validation", `${field} is too long`);
-  return trimmed;
-}
-
-export async function getWishlistIntent(
+export async function isProductTagged(
   executor: DatabaseExecutor,
-  projectId: string,
-): Promise<WishlistIntentDto | null> {
-  const [row] = await executor
-    .select()
-    .from(wishlistIntent)
-    .where(eq(wishlistIntent.projectId, projectId))
+  productId: string,
+): Promise<boolean> {
+  const rows = await executor
+    .select({ id: productTag.id })
+    .from(productTag)
+    .where(inArray(productTag.productId, [productId]))
     .limit(1);
-  return row ? toWishlistDto(row) : null;
+  return rows.length > 0;
 }
 
-export async function listWishlistIntents(
+export async function listProductTags(
   executor: DatabaseExecutor,
-  projectIds: string[],
-): Promise<WishlistIntentDto[]> {
-  if (projectIds.length === 0) return [];
+  productIds: string[],
+): Promise<WishlistProductTagDto[]> {
+  if (productIds.length === 0) return [];
   const rows = await executor
     .select()
-    .from(wishlistIntent)
-    .where(inArray(wishlistIntent.projectId, projectIds))
-    .orderBy(asc(wishlistIntent.createdAt));
-  return rows.map(toWishlistDto);
+    .from(productTag)
+    .where(inArray(productTag.productId, productIds));
+  return rows.map(toTagDto);
 }
 
-export async function setWishlistIntent(
+export async function listTaggedProjectIds(
   executor: DatabaseExecutor,
-  input: {
-    projectId: string;
-    preference: string;
-    notes?: string | null;
-    actorId: string;
-  },
-): Promise<WishlistIntentDto> {
-  if (!(WISHLIST_PREFERENCES as readonly string[]).includes(input.preference)) {
-    throw new AppError("validation", "Unknown wishlist preference");
-  }
-  const notes = normalizeNotes(input.notes, "Wishlist notes");
-  const [row] = await executor
-    .insert(wishlistIntent)
+  projectIds: string[],
+): Promise<Set<string>> {
+  if (projectIds.length === 0) return new Set();
+  const rows = await executor
+    .select({ projectId: productTag.projectId })
+    .from(productTag)
+    .where(inArray(productTag.projectId, projectIds));
+  return new Set(rows.map((row) => row.projectId));
+}
+
+export async function tagProduct(
+  executor: DatabaseExecutor,
+  input: { productId: string; projectId: string; addedBy: string },
+): Promise<WishlistProductTagDto> {
+  await executor
+    .insert(productTag)
     .values({
       id: randomUUID(),
+      productId: input.productId,
       projectId: input.projectId,
-      preference: input.preference as WishlistPreference,
-      notes,
-      createdBy: input.actorId,
-      updatedBy: input.actorId,
+      addedBy: input.addedBy,
     })
-    .onConflictDoUpdate({
-      target: wishlistIntent.projectId,
-      set: {
-        preference: input.preference as WishlistPreference,
-        notes,
-        updatedBy: input.actorId,
-        updatedAt: new Date(),
-      },
-    })
-    .returning();
-  if (!row) throw new AppError("conflict", "Wishlist intent could not be saved");
-  return toWishlistDto(row);
+    .onConflictDoNothing({ target: productTag.productId });
+  const [row] = await executor
+    .select()
+    .from(productTag)
+    .where(inArray(productTag.productId, [input.productId]))
+    .limit(1);
+  if (!row) throw new Error("Wishlist tag could not be created");
+  return toTagDto(row);
 }
 
-export async function removeWishlistIntent(
+export async function untagProduct(
   executor: DatabaseExecutor,
-  projectId: string,
+  productId: string,
 ): Promise<void> {
-  await executor.delete(wishlistIntent).where(eq(wishlistIntent.projectId, projectId));
+  await executor.delete(productTag).where(inArray(productTag.productId, [productId]));
 }

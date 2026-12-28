@@ -2,7 +2,6 @@ import { z } from "zod";
 import { APP_ROLES, PROJECT_ROLES } from "@/modules/identity/public";
 import { PRODUCT_STATUSES } from "@/modules/products/public";
 import { PROJECT_WORKFLOWS } from "@/modules/projects/public";
-import { WISHLIST_PREFERENCES } from "@/modules/wishlist/public";
 import {
   MOSCOW_VALUES,
   PROPOSAL_KINDS,
@@ -246,11 +245,6 @@ export const commentCreateSchema = z.object({
 
 export const commentEditSchema = z.object({
   body: z.string().min(1),
-});
-
-export const wishlistSchema = z.object({
-  preference: z.enum(WISHLIST_PREFERENCES),
-  notes: optionalText,
 });
 
 export const userCreateSchema = z.object({
